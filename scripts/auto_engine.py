@@ -13,10 +13,35 @@ DATA_FILE = "data.json"
 MIN_ODDS_FLOOR = 1.50
 MIN_SAMPLE_SIZE = 10
 
-# 25 MB limitine takılmamak için Matches.csv'yi doğrudan GitHub'dan ham (raw) çeker
+# Matches.csv doğrudan GitHub'dan ham (raw) çekilir (25 MB limitine takılmaz)
 MATCHES_CSV_URL = "https://raw.githubusercontent.com/edreinoso/Club-Football-Match-Data-2000-2025/main/data/Matches.csv"
 
 GLOBAL_DATABASE_CACHE = []
+
+
+def extract_odd_value(odds_field, default=1.80):
+    """odds alanı dict, str veya sayı gelse de güvenli şekilde float döndürür."""
+    if isinstance(odds_field, (int, float)):
+        return float(odds_field)
+    if isinstance(odds_field, str):
+        try:
+            return float(odds_field.replace(",", "."))
+        except ValueError:
+            return default
+    if isinstance(odds_field, dict):
+        for key in ("1", "home", "ms1", "H", "ev", "odds", "value"):
+            if key in odds_field:
+                try:
+                    return float(str(odds_field[key]).replace(",", "."))
+                except ValueError:
+                    continue
+        for v in odds_field.values():
+            try:
+                return float(str(v).replace(",", "."))
+            except ValueError:
+                continue
+    return default
+
 
 def download_and_build_cache():
     global GLOBAL_DATABASE_CACHE
@@ -79,8 +104,9 @@ def download_and_build_cache():
     GLOBAL_DATABASE_CACHE = records
     return records
 
+
 def optimize_match(m, records):
-    h = round(m.get("odds", 1.80), 2)
+    h = round(extract_odd_value(m.get("odds", 1.80)), 2)
     matched = [r for r in records if abs(r["h"] - h) <= 0.04]
     tot = len(matched)
 
@@ -146,13 +172,16 @@ def optimize_match(m, records):
     }
     return m
 
+
 def load_data():
     with open(DATA_FILE, "r", encoding="utf-8") as f:
         return json.load(f)
 
+
 def save_data(data):
     with open(DATA_FILE, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
+
 
 def send_telegram_message(text):
     if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
@@ -164,7 +193,12 @@ def send_telegram_message(text):
     parts = [text[i:i+max_len] for i in range(0, len(text), max_len)] if len(text) > max_len else [text]
 
     for part in parts:
-        payload = {"chat_id": TELEGRAM_CHAT_ID, "text": part, "parse_mode": "HTML", "disable_web_page_preview": True}
+        payload = {
+            "chat_id": TELEGRAM_CHAT_ID,
+            "text": part,
+            "parse_mode": "HTML",
+            "disable_web_page_preview": True
+        }
         try:
             resp = requests.post(url, json=payload, timeout=15)
             print(f"Telegram API Yanıtı: {resp.status_code}")
@@ -175,9 +209,11 @@ def send_telegram_message(text):
 
     return True
 
+
 def get_progress_bar(percent):
     filled = int(round(percent / 10))
     return "🟩" * filled + "⬜" * (10 - filled)
+
 
 def build_bulletin_telegram(data):
     today = data.get("current_date", "")
@@ -198,10 +234,11 @@ def build_bulletin_telegram(data):
     for m in matches:
         bar = get_progress_bar(m.get("confidence", 75))
         st = m.get("stats", {})
+        odd_val = extract_odd_value(m.get("odds", 1.50), 1.50)
 
         lines.append(f"⚽ <b>{m['match'].upper()}</b>")
         lines.append(f"🏆 <i>{m['league']}</i> | ⏰ {m['time']}")
-        lines.append(f"🎯 <b>Tercih:</b> <code>{m['prediction']}</code>  |  <b>Oran:</b> <code>@{m.get('odds', 1.50):.2f}</code>")
+        lines.append(f"🎯 <b>Tercih:</b> <code>{m['prediction']}</code>  |  <b>Oran:</b> <code>@{odd_val:.2f}</code>")
         lines.append(f"📊 <b>Model Güveni:</b> <b>%{m.get('confidence', 75)}</b>\n   {bar}")
 
         if st:
@@ -245,6 +282,7 @@ def build_bulletin_telegram(data):
     lines.append("🌐 <b>Canlı Panel:</b> alpaydnmez.github.io/optaodds-ai")
     return "\n".join(lines).replace("& ", "ve ").replace(" &", " ve")
 
+
 def main():
     print("OptaOdds Motoru Tetiklendi...")
     data = load_data()
@@ -267,6 +305,7 @@ def main():
 
     save_data(data)
     print("İşlem başarıyla tamamlandı.")
+
 
 if __name__ == "__main__":
     main()
