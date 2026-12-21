@@ -1,17 +1,13 @@
-name: OptaOdds AI Daily Engine
+name: OptaOdds AI Surprise Engine (Manual)
 
 on:
-  workflow_dispatch:
-  schedule:
-    - cron: '15 22 * * *'
-    - cron: '15 9 * * *'
-    - cron: '15 13 * * *'
+  workflow_dispatch:  # Sadece sen manuel başlattığında çalışır
 
 permissions:
   contents: write
 
 jobs:
-  optaodds-sync:
+  optaodds-surprise:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
@@ -25,17 +21,17 @@ jobs:
       - name: Install requests
         run: pip install requests
 
-      - name: Run Auto Engine & Send Single Telegram Notification
+      - name: Run Surprise Engine & Send Telegram
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           TELEGRAM_TOKEN: "8922109226:AAGCEVmDNyCf2DMLhnOi1Mh2hYLp5WdV_tc"
           TELEGRAM_CHAT_ID: "867372590"
-        run: python3 scripts/auto_engine.py || true
+        run: python3 scripts/auto_engine.py
 
       - name: Save updated data.json
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
           git add data.json
-          git commit -m "Auto-update data.json via Matches.csv" || exit 0
+          git commit -m "Manual surprise scan" || exit 0
           git push
