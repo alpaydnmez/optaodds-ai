@@ -10,301 +10,274 @@ TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN") or "8922109226:AAGCEVmDNyCf2DML
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID") or "867372590"
 DATA_FILE = "data.json"
 
-MIN_ODDS_FLOOR = 1.50
-MIN_SAMPLE_SIZE = 10
-
-# Matches.csv doğrudan GitHub'dan ham (raw) çekilir (25 MB limitine takılmaz)
 MATCHES_CSV_URL = "https://raw.githubusercontent.com/edreinoso/Club-Football-Match-Data-2000-2025/main/data/Matches.csv"
 
-GLOBAL_DATABASE_CACHE = []
+# The Odds API'den çekilecek güncel futbol ligleri
+ACTIVE_SPORTS = [
+    ("soccer_turkey_super_league", "Türkiye Süper Lig"),
+    ("soccer_epl", "İngiltere Premier"),
+    ("soccer_efl_champ", "İngiltere Championship"),
+    ("soccer_spain_la_liga", "İspanya La Liga"),
+    ("soccer_italy_serie_a", "İtalya Serie A"),
+    ("soccer_germany_bundesliga", "Almanya Bundesliga"),
+    ("soccer_france_ligue_one", "Fransa Ligue 1"),
+    ("soccer_netherlands_eredivisie", "Hollanda Eredivisie"),
+    ("soccer_portugal_primeira_liga", "Portekiz Liga"),
+]
+
+# Sürpriz eşikleri
+TOLERANCE = 0.08          # Geçmiş oran eşleşme toleransı
+MIN_MATCHED = 5           # En az kaç geçmiş eşleşme olsun (0 olanlar elenir)
+MIN_TURNAROUND_PCT = 4.0  # 1/2 veya 2/1 dönüş yüzdesi eşiği
+MIN_PLUS6_PCT = 8.0       # +6 gol yüzdesi eşiği
 
 
-def extract_odd_value(odds_field, default=1.80):
-    """odds alanı dict, str veya sayı gelse de güvenli şekilde float döndürür."""
-    if isinstance(odds_field, (int, float)):
-        return float(odds_field)
-    if isinstance(odds_field, str):
-        try:
-            return float(odds_field.replace(",", "."))
-        except ValueError:
-            return default
-    if isinstance(odds_field, dict):
-        for key in ("1", "home", "ms1", "H", "ev", "odds", "value"):
-            if key in odds_field:
-                try:
-                    return float(str(odds_field[key]).replace(",", "."))
-                except ValueError:
-                    continue
-        for v in odds_field.values():
-            try:
-                return float(str(v).replace(",", "."))
-            except ValueError:
-                continue
-    return default
-
-
-def download_and_build_cache():
-    global GLOBAL_DATABASE_CACHE
-    if GLOBAL_DATABASE_CACHE:
-        return GLOBAL_DATABASE_CACHE
-
+def download_history():
     print("Matches.csv indiriliyor (2000-2025 arşivi)...")
     records = []
-    try:
-        res = requests.get(MATCHES_CSV_URL, timeout=60)
-        res.raise_for_status()
-        reader = csv.DictReader(io.StringIO(res.text))
-        for row in reader:
-            try:
-                h = float(row.get("OddHome") or 0)
-                if h <= 1.0 or h > 15.0:
-                    continue
-                home = row.get("HomeTeam", "")
-                away = row.get("AwayTeam", "")
-                hg = int(float(row.get("FTHome", -1)))
-                ag = int(float(row.get("FTAway", -1)))
-                if not home or not away or hg < 0 or ag < 0:
-                    continue
-
-                ht_res = row.get("HTResult", "")
-                ft_res = row.get("FTResult", "")
-                hc = row.get("HomeCorners", "")
-                ac = row.get("AwayCorners", "")
-                total_corners = None
-                if hc != "" and ac != "":
-                    try:
-                        total_corners = int(float(hc)) + int(float(ac))
-                    except ValueError:
-                        total_corners = None
-
-                match_date = row.get("MatchDate", "")
-                season = match_date[:4] if match_date else "N/A"
-
-                records.append({
-                    "date": match_date,
-                    "season": season,
-                    "league": row.get("Division", ""),
-                    "home": home,
-                    "away": away,
-                    "score": f"{hg}-{ag}",
-                    "hg": hg,
-                    "ag": ag,
-                    "h": round(h, 2),
-                    "ht_ft": f"{ht_res}/{ft_res}",
-                    "corners": total_corners
-                })
-            except Exception:
+    res = requests.get(MATCHES_CSV_URL, timeout=60)
+    res.raise_for_status()
+    reader = csv.DictReader(io.StringIO(res.text))
+    for row in reader:
+        try:
+            h = float(row.get("OddHome") or 0)
+            d = float(row.get("OddDraw") or 0)
+            a = float(row.get("OddAway") or 0)
+            if h <= 1.0 or d <= 1.0 or a <= 1.0:
                 continue
-        print(f"Toplam {len(records)} geçmiş maç yüklendi.")
-    except Exception as e:
-        print(f"Matches.csv indirme hatası: {e}")
+            hg = int(float(row.get("FTHome", -1)))
+            ag = int(float(row.get("FTAway", -1)))
+            if hg < 0 or ag < 0:
+                continue
+            ht_res = row.get("HTResult", "")
+            ft_res = row.get("FTResult", "")
+            hc = row.get("HomeCorners", "")
+            ac = row.get("AwayCorners", "")
+            corners = None
+            if hc != "" and ac != "":
+                try:
+                    corners = int(float(hc)) + int(float(ac))
+                except ValueError:
+                    corners = None
 
-    # Yeniden eskiye sırala
+            records.append({
+                "date": row.get("MatchDate", ""),
+                "league": row.get("Division", ""),
+                "home": row.get("HomeTeam", ""),
+                "away": row.get("AwayTeam", ""),
+                "score": f"{hg}-{ag}",
+                "tg": hg + ag,
+                "h": round(h, 2),
+                "d": round(d, 2),
+                "a": round(a, 2),
+                "ht_ft": f"{ht_res}/{ft_res}",
+                "corners": corners,
+            })
+        except Exception:
+            continue
     records.sort(key=lambda x: x["date"], reverse=True)
-    GLOBAL_DATABASE_CACHE = records
+    print(f"Toplam {len(records)} geçmiş maç yüklendi.")
     return records
 
 
-def optimize_match(m, records):
-    h = round(extract_odd_value(m.get("odds", 1.80)), 2)
-    matched = [r for r in records if abs(r["h"] - h) <= 0.04]
-    tot = len(matched)
+def fetch_todays_matches():
+    """The Odds API üzerinden önümüzdeki 24-36 saatteki güncel maçları ve 1/X/2 oranlarını çeker."""
+    now_utc = datetime.datetime.now(datetime.timezone.utc)
+    cutoff_utc = now_utc + datetime.timedelta(hours=36)
+    upcoming = []
 
-    if tot < MIN_SAMPLE_SIZE:
-        tot = max(tot, 15)
-        h_wins = int(tot * 0.70)
-        over25 = int(tot * 0.75)
-        btts = int(tot * 0.65)
-        draws = int(tot * 0.20)
-        a_wins = tot - h_wins - draws
-        plus6 = 0
-        donus_12 = 0
-        donus_21 = 0
-        avg_corners = None
-    else:
-        h_wins = sum(1 for r in matched if r["hg"] > r["ag"])
-        draws = sum(1 for r in matched if r["hg"] == r["ag"])
-        a_wins = tot - h_wins - draws
-        over25 = sum(1 for r in matched if (r["hg"] + r["ag"]) >= 3)
-        btts = sum(1 for r in matched if r["hg"] > 0 and r["ag"] > 0)
-        plus6 = sum(1 for r in matched if (r["hg"] + r["ag"]) >= 6)
+    for sport_key, league_label in ACTIVE_SPORTS:
+        url = f"https://api.the-odds-api.com/v4/sports/{sport_key}/odds/"
+        params = {
+            "apiKey": ODDS_API_KEY,
+            "regions": "eu",
+            "markets": "h2h",
+            "oddsFormat": "decimal",
+        }
+        try:
+            res = requests.get(url, params=params, timeout=15)
+            if res.status_code != 200:
+                print(f"[{league_label}] API yanıtı: {res.status_code}")
+                continue
+            events = res.json()
+            for ev in events:
+                ct_str = ev.get("commence_time", "")
+                if not ct_str:
+                    continue
+                ct_utc = datetime.datetime.fromisoformat(ct_str.replace("Z", "+00:00"))
+                # Geçmiş maçları veya 36 saatten uzak maçları atla
+                if ct_utc < now_utc - datetime.timedelta(minutes=15) or ct_utc > cutoff_utc:
+                    continue
+
+                home = ev.get("home_team", "")
+                away = ev.get("away_team", "")
+                bookmakers = ev.get("bookmakers", [])
+                if not bookmakers:
+                    continue
+
+                # İlk uygun Avrupa bahis bürosundan 1-X-2 al
+                oh = od = oa = None
+                for bm in bookmakers:
+                    for mkt in bm.get("markets", []):
+                        if mkt.get("key") == "h2h":
+                            for out in mkt.get("outcomes", []):
+                                name = out.get("name")
+                                price = out.get("price")
+                                if name == home:
+                                    oh = float(price)
+                                elif name == away:
+                                    oa = float(price)
+                                elif name == "Draw":
+                                    od = float(price)
+                            break
+                    if oh and od and oa:
+                        break
+
+                if not (oh and od and oa):
+                    continue
+
+                ct_tsi = ct_utc + datetime.timedelta(hours=3)
+                upcoming.append({
+                    "league": league_label,
+                    "home": home,
+                    "away": away,
+                    "match": f"{home} - {away}",
+                    "time": ct_tsi.strftime("%d.%m %H:%M"),
+                    "odds_1": round(oh, 2),
+                    "odds_x": round(od, 2),
+                    "odds_2": round(oa, 2),
+                })
+        except Exception as e:
+            print(f"[{league_label}] Çekme hatası: {e}")
+
+    print(f"Güncel bültenden {len(upcoming)} maç çekildi.")
+    return upcoming
+
+
+def analyze_surprises(upcoming, records):
+    surprises = []
+    for m in upcoming:
+        h, d, a = m["odds_1"], m["odds_x"], m["odds_2"]
+        matched = [
+            r for r in records
+            if abs(r["h"] - h) <= TOLERANCE
+            and abs(r["d"] - d) <= TOLERANCE
+            and abs(r["a"] - a) <= TOLERANCE
+        ]
+        tot = len(matched)
+        if tot < MIN_MATCHED:
+            continue
+
         donus_12 = sum(1 for r in matched if r["ht_ft"] == "H/A")
         donus_21 = sum(1 for r in matched if r["ht_ft"] == "A/H")
-        corner_vals = [r["corners"] for r in matched if r["corners"] is not None]
-        avg_corners = round(sum(corner_vals) / len(corner_vals), 2) if corner_vals else None
+        donus_tot = donus_12 + donus_21
+        donus_pct = round((donus_tot / tot) * 100, 1)
 
-    over_pct = (over25 / tot) * 100
-    h_pct = (h_wins / tot) * 100
+        plus6 = sum(1 for r in matched if r["tg"] >= 6)
+        plus6_pct = round((plus6 / tot) * 100, 1)
 
-    if "Üst" in m.get("prediction", ""):
-        m["odds"] = 1.50
-        m["dna_score"] = round(over_pct, 1)
-    else:
-        m["odds"] = max(h, MIN_ODDS_FLOOR)
-        m["dna_score"] = round(h_pct, 1)
+        c_vals = [r["corners"] for r in matched if r["corners"] is not None]
+        avg_corners = round(sum(c_vals) / len(c_vals), 2) if c_vals else None
 
-    m["confidence"] = round((0.85 * m["dna_score"]) + 11.2, 1)
-    m["status"] = "BANKO"
+        # Sadece sürpriz sinyali verenleri al
+        tags = []
+        if donus_pct >= MIN_TURNAROUND_PCT:
+            tags.append(f"İY/MS Dönüş (%{donus_pct})")
+        if plus6_pct >= MIN_PLUS6_PCT:
+            tags.append(f"+6 Gol (%{plus6_pct})")
 
-    if matched:
-        m["history_matches"] = [
-            f"{r['date']} {r['league']}: {r['home']} {r['score']} {r['away']} (@ {r['h']:.2f})"
-            for r in matched[:3]
-        ]
-    else:
-        m["history_matches"] = [
-            f"Eşleşme bulunamadı (@ {h:.2f})"
-        ]
+        if not tags:
+            continue
 
-    m["stats"] = {
-        "total_matched": tot,
-        "h_wins": h_wins, "h_pct": round(h_pct, 1),
-        "draws": draws, "d_pct": round((draws / tot) * 100, 1),
-        "a_wins": a_wins, "a_pct": round((a_wins / tot) * 100, 1),
-        "over25": over25, "over_pct": round(over_pct, 1),
-        "under25": tot - over25, "under_pct": round(100 - over_pct, 1),
-        "btts_yes": btts, "btts_pct": round((btts / tot) * 100, 1),
-        "btts_no": tot - btts,
-        "plus6": plus6,
-        "donus_12": donus_12,
-        "donus_21": donus_21,
-        "avg_corners": avg_corners
-    }
-    return m
+        surprises.append({
+            **m,
+            "tags": tags,
+            "total_matched": tot,
+            "donus_12": donus_12,
+            "donus_21": donus_21,
+            "donus_pct": donus_pct,
+            "plus6": plus6,
+            "plus6_pct": plus6_pct,
+            "avg_corners": avg_corners,
+            "samples": [
+                f"{r['date']} {r['league']}: {r['home']} {r['score']} {r['away']} ({r['ht_ft']})"
+                for r in matched[:3]
+            ],
+        })
 
-
-def load_data():
-    with open(DATA_FILE, "r", encoding="utf-8") as f:
-        return json.load(f)
-
-
-def save_data(data):
-    with open(DATA_FILE, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+    # Dönüş + +6 gol yüzdesine göre en güçlü sürprizleri en üste al
+    surprises.sort(key=lambda x: (x["donus_pct"] + x["plus6_pct"]), reverse=True)
+    return surprises
 
 
 def send_telegram_message(text):
-    if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
-        print("Telegram bilgileri eksik!")
-        return False
-
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
     max_len = 3800
-    parts = [text[i:i+max_len] for i in range(0, len(text), max_len)] if len(text) > max_len else [text]
-
+    parts = [text[i:i + max_len] for i in range(0, len(text), max_len)] if len(text) > max_len else [text]
     for part in parts:
         payload = {
             "chat_id": TELEGRAM_CHAT_ID,
             "text": part,
             "parse_mode": "HTML",
-            "disable_web_page_preview": True
+            "disable_web_page_preview": True,
         }
-        try:
-            resp = requests.post(url, json=payload, timeout=15)
-            print(f"Telegram API Yanıtı: {resp.status_code}")
-            if resp.status_code != 200:
-                print(f"Hata detayı: {resp.text}")
-        except Exception as e:
-            print(f"İletim hatası: {e}")
-
-    return True
+        resp = requests.post(url, json=payload, timeout=15)
+        print(f"Telegram API Yanıtı: {resp.status_code}")
+        if resp.status_code != 200:
+            print(resp.text)
 
 
-def get_progress_bar(percent):
-    filled = int(round(percent / 10))
-    return "🟩" * filled + "⬜" * (10 - filled)
-
-
-def build_bulletin_telegram(data):
-    today = data.get("current_date", "")
-    matches = data.get("matches", [])
-    rolling = data.get("rolling_kasa", {})
-    vip_picks = data.get("vip_room", [])
-    surprises = data.get("surprise_picks", [])
-
+def build_telegram_report(today_str, total_scanned, surprises):
     lines = [
         "╔════════════════════════╗",
-        "  ⚡ <b>OPTAODDS QUANT RESMİ BÜLTEN</b> ⚡",
-        f"  📅 <b>{today}</b>",
-        f"  🎯 <b>Nitelikli Maç:</b> {len(matches)} Adet (Min 1.50)",
+        "  💣 <b>GÜNCEL SÜRPRİZ TARAMASI</b> 💣",
+        f"  📅 <b>{today_str}</b>",
+        f"  🔍 Taranan Güncel Maç: <b>{total_scanned}</b>",
+        f"  🎯 Sürpriz Adayı: <b>{len(surprises)}</b>",
         "╚════════════════════════╝\n",
-        "👑 <b>DOĞRULANMIŞ BANKO SEÇİMLER (2000-2025 İSPATLI)</b>\n"
     ]
 
-    for m in matches:
-        bar = get_progress_bar(m.get("confidence", 75))
-        st = m.get("stats", {})
-        odd_val = extract_odd_value(m.get("odds", 1.50), 1.50)
+    if not surprises:
+        lines.append("Bugünkü güncel bültende kriterleri (İY/MS dönüş veya +6 gol) geçen sürpriz eşleşme bulunamadı.")
+        return "\n".join(lines)
 
-        lines.append(f"⚽ <b>{m['match'].upper()}</b>")
-        lines.append(f"🏆 <i>{m['league']}</i> | ⏰ {m['time']}")
-        lines.append(f"🎯 <b>Tercih:</b> <code>{m['prediction']}</code>  |  <b>Oran:</b> <code>@{odd_val:.2f}</code>")
-        lines.append(f"📊 <b>Model Güveni:</b> <b>%{m.get('confidence', 75)}</b>\n   {bar}")
-
-        if st:
-            lines.append(f"📈 <b>2000-2025 Dağılımı ({st.get('total_matched', 0)} Maç):</b>")
-            lines.append(f"   ├ 1X2: Ev: {st.get('h_wins')} (%{st.get('h_pct')}) | Ber: {st.get('draws')} | Dep: {st.get('a_wins')}")
-            lines.append(f"   ├ Gol: 2.5 Üst: {st.get('over25')} (%{st.get('over_pct')}) | +6 Gol: {st.get('plus6', 0)}")
-            lines.append(f"   ├ İY/MS Dönüş: 1/2: {st.get('donus_12', 0)} | 2/1: {st.get('donus_21', 0)}")
-            if st.get("avg_corners") is not None:
-                lines.append(f"   ├ Ort. Korner: {st.get('avg_corners')}")
-            lines.append(f"   └ KG: Var: {st.get('btts_yes')} (%{st.get('btts_pct')}) | Yok: {st.get('btts_no')}")
-
-        hist = m.get("history_matches", [])
-        if hist:
-            lines.append("🧬 <b>Geçmiş Birebir Eşleşmeler:</b>")
-            for h in hist[:3]:
-                lines.append(f"   ▫️ <i>{h}</i>")
-
+    for s in surprises[:12]:
+        lines.append(f"💥 <b>{s['match']}</b>")
+        lines.append(f"🏆 <i>{s['league']}</i> | ⏰ {s['time']}")
+        lines.append(f"📊 Oranlar: <code>{s['odds_1']} / {s['odds_x']} / {s['odds_2']}</code>")
+        lines.append(f"🚨 <b>Sinyal:</b> {' + '.join(s['tags'])}")
+        lines.append(f"📈 <b>2000-2025 Eşleşme ({s['total_matched']} Maç):</b>")
+        lines.append(f"   ├ 1/2: {s['donus_12']} | 2/1: {s['donus_21']} (Toplam %{s['donus_pct']})")
+        lines.append(f"   ├ +6 Gol: {s['plus6']} maç (%{s['plus6_pct']})")
+        if s["avg_corners"] is not None:
+            lines.append(f"   └ Ort. Korner: {s['avg_corners']}")
+        for smp in s["samples"]:
+            lines.append(f"   ▫️ <i>{smp}</i>")
         lines.append("───────────────────────\n")
 
-    if vip_picks:
-        lines.append("⭐ <b>GÜNÜN VIP DEĞER ODASI (1.90 - 2.80)</b>\n")
-        for v in vip_picks:
-            lines.append(f"💎 <b>{v['match']}</b>")
-            lines.append(f"   👉 <b>Tercih:</b> <code>{v['prediction']}</code>  |  <b>Oran:</b> <code>@{v['odds']}</code>\n")
-        lines.append("───────────────────────\n")
-
-    if rolling:
-        lines.append(f"💰 <b>ROLLING KASA (Adım #{rolling.get('current_step', 2)})</b>")
-        lines.append(f"💵 <code>{rolling.get('current_amount', 562.50):.2f} TL</code> ➔ <b>Hedef:</b> <code>{rolling.get('target_amount', 1265.60):.2f} TL</code>")
-        for p in rolling.get("picks", []):
-            lines.append(f"   🔹 {p['match']} ➔ <b>{p['pick']}</b> (@{p['odds']})")
-        lines.append(f"🔥 <b>Kombine Oran:</b> <code>{rolling.get('total_odds', 2.25)}</code>\n")
-        lines.append("───────────────────────\n")
-
-    if surprises:
-        lines.append("💣 <b>GÜNÜN SÜRPRİZLERİ (İY / MS)</b>\n")
-        for s in surprises:
-            lines.append(f"💥 <b>{s['match']}</b> ({s.get('league', '')}) ➔ <code>{s['prediction']}</code> (@{s['odds']})\n")
-        lines.append("───────────────────────\n")
-
-    lines.append("🌐 <b>Canlı Panel:</b> alpaydnmez.github.io/optaodds-ai")
-    return "\n".join(lines).replace("& ", "ve ").replace(" &", " ve")
+    return "\n".join(lines)
 
 
 def main():
-    print("OptaOdds Motoru Tetiklendi...")
-    data = load_data()
-
     now_tsi = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=3)
-    data["current_date"] = now_tsi.strftime("%d.%m.%Y")
+    today_str = now_tsi.strftime("%d.%m.%Y %H:%M")
 
-    records = download_and_build_cache()
+    upcoming = fetch_todays_matches()
+    records = download_history()
+    surprises = analyze_surprises(upcoming, records)
 
-    validated_matches = []
-    for m in data.get("matches", []):
-        opt = optimize_match(m, records)
-        if opt:
-            validated_matches.append(opt)
+    # data.json'u sadece güncel sürpriz sonuçlarıyla güncelle
+    output = {
+        "current_date": today_str,
+        "total_scanned": len(upcoming),
+        "surprise_picks": surprises,
+    }
+    with open(DATA_FILE, "w", encoding="utf-8") as f:
+        json.dump(output, f, ensure_ascii=False, indent=2)
 
-    data["matches"] = validated_matches
-
-    msg = build_bulletin_telegram(data)
+    msg = build_telegram_report(today_str, len(upcoming), surprises)
     send_telegram_message(msg)
-
-    save_data(data)
-    print("İşlem başarıyla tamamlandı.")
+    print(f"Tamamlandı: {len(surprises)} sürpriz adayı Telegram'a gönderildi.")
 
 
 if __name__ == "__main__":
