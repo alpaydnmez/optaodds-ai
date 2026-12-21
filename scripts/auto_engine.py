@@ -12,24 +12,45 @@ DATA_FILE = "data.json"
 
 MATCHES_CSV_URL = "https://raw.githubusercontent.com/edreinoso/Club-Football-Match-Data-2000-2025/main/data/Matches.csv"
 
-# The Odds API'den çekilecek güncel futbol ligleri
-ACTIVE_SPORTS = [
-    ("soccer_turkey_super_league", "Türkiye Süper Lig"),
-    ("soccer_epl", "İngiltere Premier"),
-    ("soccer_efl_champ", "İngiltere Championship"),
-    ("soccer_spain_la_liga", "İspanya La Liga"),
-    ("soccer_italy_serie_a", "İtalya Serie A"),
-    ("soccer_germany_bundesliga", "Almanya Bundesliga"),
-    ("soccer_france_ligue_one", "Fransa Ligue 1"),
-    ("soccer_netherlands_eredivisie", "Hollanda Eredivisie"),
-    ("soccer_portugal_primeira_liga", "Portekiz Liga"),
-]
+# The Odds API lig anahtarı -> Matches.csv Division kodu eşleştirmesi (Aynı Lig tespiti için)
+LEAGUE_CODE_MAP = {
+    "soccer_turkey_super_league": "T1",
+    "soccer_epl": "E0",
+    "soccer_efl_champ": "E1",
+    "soccer_england_league1": "E2",
+    "soccer_england_league2": "E3",
+    "soccer_spain_la_liga": "SP1",
+    "soccer_spain_segunda_division": "SP2",
+    "soccer_italy_serie_a": "I1",
+    "soccer_italy_serie_b": "I2",
+    "soccer_germany_bundesliga": "D1",
+    "soccer_germany_bundesliga2": "D2",
+    "soccer_france_ligue_one": "F1",
+    "soccer_france_ligue_two": "F2",
+    "soccer_netherlands_eredivisie": "N1",
+    "soccer_portugal_primeira_liga": "P1",
+    "soccer_belgium_first_div": "B1",
+    "soccer_greece_super_league": "G1",
+    "soccer_spl": "SC0",
+    "soccer_austria_bundesliga": "AUT",
+    "soccer_switzerland_superleague": "SWZ",
+    "soccer_denmark_superliga": "DNK",
+    "soccer_sweden_allsvenskan": "SWE",
+    "soccer_norway_eliteserien": "NOR",
+    "soccer_poland_ekstraklasa": "POL",
+    "soccer_brazil_campeonato": "BRA",
+    "soccer_argentina_primera_division": "ARG",
+    "soccer_usa_mls": "USA",
+    "soccer_mexico_ligamx": "MEX",
+    "soccer_japan_j_league": "JPN",
+}
 
-# Sürpriz eşikleri
+# Tarama ve sürpriz eşikleri
+HOURS_AHEAD = 48          # Önümüzdeki 48 saatteki tüm maçları tarar
 TOLERANCE = 0.08          # Geçmiş oran eşleşme toleransı
-MIN_MATCHED = 5           # En az kaç geçmiş eşleşme olsun (0 olanlar elenir)
-MIN_TURNAROUND_PCT = 4.0  # 1/2 veya 2/1 dönüş yüzdesi eşiği
-MIN_PLUS6_PCT = 8.0       # +6 gol yüzdesi eşiği
+MIN_MATCHED = 3           # En az kaç geçmiş eşleşme olsun (0 olanlar elenir)
+MIN_TURNAROUND_PCT = 3.5  # 1/2 veya 2/1 dönüş yüzdesi eşiği
+MIN_PLUS6_PCT = 7.0       # +6 gol yüzdesi eşiği
 
 
 def download_history():
@@ -38,6 +59,8 @@ def download_history():
     res = requests.get(MATCHES_CSV_URL, timeout=60)
     res.raise_for_status()
     reader = csv.DictReader(io.StringIO(res.text))
+    res_map = {"H": "1", "D": "X", "A": "2"}
+
     for row in reader:
         try:
             h = float(row.get("OddHome") or 0)
@@ -49,8 +72,11 @@ def download_history():
             ag = int(float(row.get("FTAway", -1)))
             if hg < 0 or ag < 0:
                 continue
-            ht_res = row.get("HTResult", "")
-            ft_res = row.get("FTResult", "")
+
+            ht_raw = row.get("HTResult", "")
+            ft_raw = row.get("FTResult", "")
+            ht_ft_tr = f"{res_map.get(ht_raw, '-')}/{res_map.get(ft_raw, '-')}"
+
             hc = row.get("HomeCorners", "")
             ac = row.get("AwayCorners", "")
             corners = None
@@ -70,23 +96,48 @@ def download_history():
                 "h": round(h, 2),
                 "d": round(d, 2),
                 "a": round(a, 2),
-                "ht_ft": f"{ht_res}/{ft_res}",
+                "ht_ft": ht_ft_tr,
                 "corners": corners,
             })
         except Exception:
             continue
+
     records.sort(key=lambda x: x["date"], reverse=True)
     print(f"Toplam {len(records)} geçmiş maç yüklendi.")
     return records
 
 
-def fetch_todays_matches():
-    """The Odds API üzerinden önümüzdeki 24-36 saatteki güncel maçları ve 1/X/2 oranlarını çeker."""
-    now_utc = datetime.datetime.now(datetime.timezone.utc)
-    cutoff_utc = now_utc + datetime.timedelta(hours=36)
-    upcoming = []
+def get_active_soccer_sports():
+    """The Odds API'den o an aktif olan TÜM futbol liglerini dinamik çeker (kota harcamaz)."""
+    url = "https://api.the-odds-api.com/v4/sports/"
+    try:
+        res = requests.get(url, params={"apiKey": ODDS_API_KEY}, timeout=15)
+        if res.status_code != 200:
+            print(f"Aktif lig listesi alınamadı: {res.status_code}")
+            return []
+        sports = res.json()
+        active = [
+            (s["key"], s["title"])
+            for s in sports
+            if s.get("group") == "Soccer" and s.get("active") and not s.get("has_outrights")
+        ]
+        print(f"API'de {len(active)} aktif futbol ligi bulundu.")
+        return active
+    except Exception as e:
+        print(f"Lig listesi hatası: {e}")
+        return []
 
-    for sport_key, league_label in ACTIVE_SPORTS:
+
+def fetch_todays_matches():
+    """Tüm aktif futbol liglerinden önümüzdeki 48 saatteki güncel maçları ve 1/X/2 oranlarını çeker."""
+    now_utc = datetime.datetime.now(datetime.timezone.utc)
+    cutoff_utc = now_utc + datetime.timedelta(hours=HOURS_AHEAD)
+    upcoming = []
+    seen_ids = set()
+
+    active_sports = get_active_soccer_sports()
+
+    for sport_key, league_label in active_sports:
         url = f"https://api.the-odds-api.com/v4/sports/{sport_key}/odds/"
         params = {
             "apiKey": ODDS_API_KEY,
@@ -97,15 +148,16 @@ def fetch_todays_matches():
         try:
             res = requests.get(url, params=params, timeout=15)
             if res.status_code != 200:
-                print(f"[{league_label}] API yanıtı: {res.status_code}")
                 continue
             events = res.json()
             for ev in events:
+                ev_id = ev.get("id")
+                if ev_id in seen_ids:
+                    continue
                 ct_str = ev.get("commence_time", "")
                 if not ct_str:
                     continue
                 ct_utc = datetime.datetime.fromisoformat(ct_str.replace("Z", "+00:00"))
-                # Geçmiş maçları veya 36 saatten uzak maçları atla
                 if ct_utc < now_utc - datetime.timedelta(minutes=15) or ct_utc > cutoff_utc:
                     continue
 
@@ -115,7 +167,6 @@ def fetch_todays_matches():
                 if not bookmakers:
                     continue
 
-                # İlk uygun Avrupa bahis bürosundan 1-X-2 al
                 oh = od = oa = None
                 for bm in bookmakers:
                     for mkt in bm.get("markets", []):
@@ -136,8 +187,11 @@ def fetch_todays_matches():
                 if not (oh and od and oa):
                     continue
 
+                seen_ids.add(ev_id)
                 ct_tsi = ct_utc + datetime.timedelta(hours=3)
                 upcoming.append({
+                    "sport_key": sport_key,
+                    "div_code": LEAGUE_CODE_MAP.get(sport_key, ""),
                     "league": league_label,
                     "home": home,
                     "away": away,
@@ -147,10 +201,10 @@ def fetch_todays_matches():
                     "odds_x": round(od, 2),
                     "odds_2": round(oa, 2),
                 })
-        except Exception as e:
-            print(f"[{league_label}] Çekme hatası: {e}")
+        except Exception:
+            continue
 
-    print(f"Güncel bültenden {len(upcoming)} maç çekildi.")
+    print(f"Güncel bültenden toplam {len(upcoming)} maç çekildi.")
     return upcoming
 
 
@@ -158,6 +212,8 @@ def analyze_surprises(upcoming, records):
     surprises = []
     for m in upcoming:
         h, d, a = m["odds_1"], m["odds_x"], m["odds_2"]
+        div_code = m["div_code"]
+
         matched = [
             r for r in records
             if abs(r["h"] - h) <= TOLERANCE
@@ -168,18 +224,20 @@ def analyze_surprises(upcoming, records):
         if tot < MIN_MATCHED:
             continue
 
-        donus_12 = sum(1 for r in matched if r["ht_ft"] == "H/A")
-        donus_21 = sum(1 for r in matched if r["ht_ft"] == "A/H")
+        donus_12 = sum(1 for r in matched if r["ht_ft"] == "1/2")
+        donus_21 = sum(1 for r in matched if r["ht_ft"] == "2/1")
         donus_tot = donus_12 + donus_21
         donus_pct = round((donus_tot / tot) * 100, 1)
 
         plus6 = sum(1 for r in matched if r["tg"] >= 6)
         plus6_pct = round((plus6 / tot) * 100, 1)
 
+        same_league_matches = [r for r in matched if div_code and r["league"] == div_code]
+        same_league_count = len(same_league_matches)
+
         c_vals = [r["corners"] for r in matched if r["corners"] is not None]
         avg_corners = round(sum(c_vals) / len(c_vals), 2) if c_vals else None
 
-        # Sadece sürpriz sinyali verenleri al
         tags = []
         if donus_pct >= MIN_TURNAROUND_PCT:
             tags.append(f"İY/MS Dönüş (%{donus_pct})")
@@ -189,24 +247,45 @@ def analyze_surprises(upcoming, records):
         if not tags:
             continue
 
+        # Gösterilecek örnek maçları önceliklendir:
+        # 1) Aynı ligdekiler, 2) 1/2-2/1 veya +6 gol olanlar, 3) En güncel tarihler
+        def sample_priority(r):
+            is_same = 1 if (div_code and r["league"] == div_code) else 0
+            is_event = 1 if (r["ht_ft"] in ("1/2", "2/1") or r["tg"] >= 6) else 0
+            return (is_same, is_event, r["date"])
+
+        ordered_samples = sorted(matched, key=sample_priority, reverse=True)[:5]
+        formatted_samples = []
+        for r in ordered_samples:
+            same_tag = "⭐ [AYNI LİG] " if (div_code and r["league"] == div_code) else ""
+            ev_tag = ""
+            if r["ht_ft"] in ("1/2", "2/1"):
+                ev_tag += f" 🔥{r['ht_ft']}"
+            if r["tg"] >= 6:
+                ev_tag += " ⚡+6"
+            formatted_samples.append(
+                f"{same_tag}{r['date']} | {r['league']} | {r['home']} {r['score']} {r['away']} (İY/MS: {r['ht_ft']}){ev_tag}"
+            )
+
         surprises.append({
             **m,
             "tags": tags,
             "total_matched": tot,
+            "same_league_count": same_league_count,
             "donus_12": donus_12,
             "donus_21": donus_21,
             "donus_pct": donus_pct,
             "plus6": plus6,
             "plus6_pct": plus6_pct,
             "avg_corners": avg_corners,
-            "samples": [
-                f"{r['date']} {r['league']}: {r['home']} {r['score']} {r['away']} ({r['ht_ft']})"
-                for r in matched[:3]
-            ],
+            "samples": formatted_samples,
         })
 
-    # Dönüş + +6 gol yüzdesine göre en güçlü sürprizleri en üste al
-    surprises.sort(key=lambda x: (x["donus_pct"] + x["plus6_pct"]), reverse=True)
+    # Aynı lig eşleşmesi olanları ve en yüksek sürpriz oranını en üste al
+    surprises.sort(
+        key=lambda x: (1 if x["same_league_count"] > 0 else 0, x["donus_pct"] + x["plus6_pct"]),
+        reverse=True
+    )
     return surprises
 
 
@@ -238,19 +317,22 @@ def build_telegram_report(today_str, total_scanned, surprises):
     ]
 
     if not surprises:
-        lines.append("Bugünkü güncel bültende kriterleri (İY/MS dönüş veya +6 gol) geçen sürpriz eşleşme bulunamadı.")
+        lines.append("Önümüzdeki 48 saatteki bültende kriterleri geçen sürpriz eşleşme bulunamadı.")
         return "\n".join(lines)
 
-    for s in surprises[:12]:
+    for s in surprises[:15]:
         lines.append(f"💥 <b>{s['match']}</b>")
         lines.append(f"🏆 <i>{s['league']}</i> | ⏰ {s['time']}")
         lines.append(f"📊 Oranlar: <code>{s['odds_1']} / {s['odds_x']} / {s['odds_2']}</code>")
         lines.append(f"🚨 <b>Sinyal:</b> {' + '.join(s['tags'])}")
         lines.append(f"📈 <b>2000-2025 Eşleşme ({s['total_matched']} Maç):</b>")
+        if s["same_league_count"] > 0:
+            lines.append(f"   ├ ⭐ <b>AYNI LİGDEN EŞLEŞME: {s['same_league_count']} Maç!</b>")
         lines.append(f"   ├ 1/2: {s['donus_12']} | 2/1: {s['donus_21']} (Toplam %{s['donus_pct']})")
         lines.append(f"   ├ +6 Gol: {s['plus6']} maç (%{s['plus6_pct']})")
         if s["avg_corners"] is not None:
             lines.append(f"   └ Ort. Korner: {s['avg_corners']}")
+        lines.append("🧬 <b>Eşleşen Maçlar (Tarih Sıralı):</b>")
         for smp in s["samples"]:
             lines.append(f"   ▫️ <i>{smp}</i>")
         lines.append("───────────────────────\n")
@@ -266,7 +348,6 @@ def main():
     records = download_history()
     surprises = analyze_surprises(upcoming, records)
 
-    # data.json'u sadece güncel sürpriz sonuçlarıyla güncelle
     output = {
         "current_date": today_str,
         "total_scanned": len(upcoming),
