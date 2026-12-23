@@ -12,7 +12,6 @@ DATA_FILE = "data.json"
 
 MATCHES_CSV_URL = "https://raw.githubusercontent.com/edreinoso/Club-Football-Match-Data-2000-2025/main/data/Matches.csv"
 
-# The Odds API lig anahtarı -> Matches.csv Division kodu eşleştirmesi (Aynı Lig tespiti için)
 LEAGUE_CODE_MAP = {
     "soccer_turkey_super_league": "T1",
     "soccer_epl": "E0",
@@ -45,16 +44,16 @@ LEAGUE_CODE_MAP = {
     "soccer_japan_j_league": "JPN",
 }
 
-# Tarama ve sürpriz eşikleri
-HOURS_AHEAD = 48          # Önümüzdeki 48 saatteki tüm maçları tarar
-TOLERANCE = 0.08          # Geçmiş oran eşleşme toleransı
-MIN_MATCHED = 3           # En az kaç geçmiş eşleşme olsun (0 olanlar elenir)
-MIN_TURNAROUND_PCT = 3.5  # 1/2 veya 2/1 dönüş yüzdesi eşiği
-MIN_PLUS6_PCT = 7.0       # +6 gol yüzdesi eşiği
+# Bugün (23 Aralık) bülteni dar olabileceği için esnek eşikler
+HOURS_AHEAD = 36
+TOLERANCE = 0.10
+MIN_MATCHED = 2
+MIN_TURNAROUND_PCT = 3.0
+MIN_PLUS6_PCT = 6.0
 
 
 def download_history():
-    print("Matches.csv indiriliyor (2000-2025 arşivi)...")
+    print("Matches.csv indiriliyor...")
     records = []
     res = requests.get(MATCHES_CSV_URL, timeout=60)
     res.raise_for_status()
@@ -107,105 +106,81 @@ def download_history():
     return records
 
 
-def get_active_soccer_sports():
-    """The Odds API'den o an aktif olan TÜM futbol liglerini dinamik çeker (kota harcamaz)."""
-    url = "https://api.the-odds-api.com/v4/sports/"
-    try:
-        res = requests.get(url, params={"apiKey": ODDS_API_KEY}, timeout=15)
-        if res.status_code != 200:
-            print(f"Aktif lig listesi alınamadı: {res.status_code}")
-            return []
-        sports = res.json()
-        active = [
-            (s["key"], s["title"])
-            for s in sports
-            if s.get("group") == "Soccer" and s.get("active") and not s.get("has_outrights")
-        ]
-        print(f"API'de {len(active)} aktif futbol ligi bulundu.")
-        return active
-    except Exception as e:
-        print(f"Lig listesi hatası: {e}")
-        return []
-
-
 def fetch_todays_matches():
-    """Tüm aktif futbol liglerinden önümüzdeki 48 saatteki güncel maçları ve 1/X/2 oranlarını çeker."""
+    """Sadece TEK 1 API isteğiyle (upcoming) bugünkü tüm futbol maçlarını çeker."""
+    url = "https://api.the-odds-api.com/v4/sports/upcoming/odds/"
+    params = {
+        "apiKey": ODDS_API_KEY,
+        "regions": "eu",
+        "markets": "h2h",
+        "oddsFormat": "decimal",
+    }
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     cutoff_utc = now_utc + datetime.timedelta(hours=HOURS_AHEAD)
     upcoming = []
-    seen_ids = set()
 
-    active_sports = get_active_soccer_sports()
+    res = requests.get(url, params=params, timeout=20)
+    remaining = res.headers.get("x-requests-remaining", "?")
+    print(f"API Durum: {res.status_code} | Kalan Kota: {remaining}")
 
-    for sport_key, league_label in active_sports:
-        url = f"https://api.the-odds-api.com/v4/sports/{sport_key}/odds/"
-        params = {
-            "apiKey": ODDS_API_KEY,
-            "regions": "eu",
-            "markets": "h2h",
-            "oddsFormat": "decimal",
-        }
-        try:
-            res = requests.get(url, params=params, timeout=15)
-            if res.status_code != 200:
-                continue
-            events = res.json()
-            for ev in events:
-                ev_id = ev.get("id")
-                if ev_id in seen_ids:
-                    continue
-                ct_str = ev.get("commence_time", "")
-                if not ct_str:
-                    continue
-                ct_utc = datetime.datetime.fromisoformat(ct_str.replace("Z", "+00:00"))
-                if ct_utc < now_utc - datetime.timedelta(minutes=15) or ct_utc > cutoff_utc:
-                    continue
+    if res.status_code != 200:
+        return [], f"API Hatası ({res.status_code}): {res.text[:200]}"
 
-                home = ev.get("home_team", "")
-                away = ev.get("away_team", "")
-                bookmakers = ev.get("bookmakers", [])
-                if not bookmakers:
-                    continue
-
-                oh = od = oa = None
-                for bm in bookmakers:
-                    for mkt in bm.get("markets", []):
-                        if mkt.get("key") == "h2h":
-                            for out in mkt.get("outcomes", []):
-                                name = out.get("name")
-                                price = out.get("price")
-                                if name == home:
-                                    oh = float(price)
-                                elif name == away:
-                                    oa = float(price)
-                                elif name == "Draw":
-                                    od = float(price)
-                            break
-                    if oh and od and oa:
-                        break
-
-                if not (oh and od and oa):
-                    continue
-
-                seen_ids.add(ev_id)
-                ct_tsi = ct_utc + datetime.timedelta(hours=3)
-                upcoming.append({
-                    "sport_key": sport_key,
-                    "div_code": LEAGUE_CODE_MAP.get(sport_key, ""),
-                    "league": league_label,
-                    "home": home,
-                    "away": away,
-                    "match": f"{home} - {away}",
-                    "time": ct_tsi.strftime("%d.%m %H:%M"),
-                    "odds_1": round(oh, 2),
-                    "odds_x": round(od, 2),
-                    "odds_2": round(oa, 2),
-                })
-        except Exception:
+    events = res.json()
+    for ev in events:
+        sport_key = ev.get("sport_key", "")
+        if not sport_key.startswith("soccer_"):
             continue
 
-    print(f"Güncel bültenden toplam {len(upcoming)} maç çekildi.")
-    return upcoming
+        ct_str = ev.get("commence_time", "")
+        if not ct_str:
+            continue
+        ct_utc = datetime.datetime.fromisoformat(ct_str.replace("Z", "+00:00"))
+        if ct_utc < now_utc - datetime.timedelta(minutes=15) or ct_utc > cutoff_utc:
+            continue
+
+        home = ev.get("home_team", "")
+        away = ev.get("away_team", "")
+        bookmakers = ev.get("bookmakers", [])
+        if not bookmakers:
+            continue
+
+        oh = od = oa = None
+        for bm in bookmakers:
+            for mkt in bm.get("markets", []):
+                if mkt.get("key") == "h2h":
+                    for out in mkt.get("outcomes", []):
+                        name = out.get("name")
+                        price = out.get("price")
+                        if name == home:
+                            oh = float(price)
+                        elif name == away:
+                            oa = float(price)
+                        elif name == "Draw":
+                            od = float(price)
+                    break
+            if oh and od and oa:
+                break
+
+        if not (oh and od and oa):
+            continue
+
+        ct_tsi = ct_utc + datetime.timedelta(hours=3)
+        upcoming.append({
+            "sport_key": sport_key,
+            "div_code": LEAGUE_CODE_MAP.get(sport_key, ""),
+            "league": ev.get("sport_title", sport_key),
+            "home": home,
+            "away": away,
+            "match": f"{home} - {away}",
+            "time": ct_tsi.strftime("%d.%m %H:%M"),
+            "odds_1": round(oh, 2),
+            "odds_x": round(od, 2),
+            "odds_2": round(oa, 2),
+        })
+
+    print(f"Bugünkü bültenden {len(upcoming)} futbol maçı çekildi.")
+    return upcoming, f"Kalan API Kotası: {remaining}"
 
 
 def analyze_surprises(upcoming, records):
@@ -232,9 +207,7 @@ def analyze_surprises(upcoming, records):
         plus6 = sum(1 for r in matched if r["tg"] >= 6)
         plus6_pct = round((plus6 / tot) * 100, 1)
 
-        same_league_matches = [r for r in matched if div_code and r["league"] == div_code]
-        same_league_count = len(same_league_matches)
-
+        same_league_count = sum(1 for r in matched if div_code and r["league"] == div_code)
         c_vals = [r["corners"] for r in matched if r["corners"] is not None]
         avg_corners = round(sum(c_vals) / len(c_vals), 2) if c_vals else None
 
@@ -247,8 +220,6 @@ def analyze_surprises(upcoming, records):
         if not tags:
             continue
 
-        # Gösterilecek örnek maçları önceliklendir:
-        # 1) Aynı ligdekiler, 2) 1/2-2/1 veya +6 gol olanlar, 3) En güncel tarihler
         def sample_priority(r):
             is_same = 1 if (div_code and r["league"] == div_code) else 0
             is_event = 1 if (r["ht_ft"] in ("1/2", "2/1") or r["tg"] >= 6) else 0
@@ -281,7 +252,6 @@ def analyze_surprises(upcoming, records):
             "samples": formatted_samples,
         })
 
-    # Aynı lig eşleşmesi olanları ve en yüksek sürpriz oranını en üste al
     surprises.sort(
         key=lambda x: (1 if x["same_league_count"] > 0 else 0, x["donus_pct"] + x["plus6_pct"]),
         reverse=True
@@ -300,24 +270,22 @@ def send_telegram_message(text):
             "parse_mode": "HTML",
             "disable_web_page_preview": True,
         }
-        resp = requests.post(url, json=payload, timeout=15)
-        print(f"Telegram API Yanıtı: {resp.status_code}")
-        if resp.status_code != 200:
-            print(resp.text)
+        requests.post(url, json=payload, timeout=15)
 
 
-def build_telegram_report(today_str, total_scanned, surprises):
+def build_telegram_report(today_str, api_note, total_scanned, surprises):
     lines = [
         "╔════════════════════════╗",
-        "  💣 <b>GÜNCEL SÜRPRİZ TARAMASI</b> 💣",
+        "  💣 <b>BUGÜNKÜ SÜRPRİZ TARAMASI</b> 💣",
         f"  📅 <b>{today_str}</b>",
         f"  🔍 Taranan Güncel Maç: <b>{total_scanned}</b>",
         f"  🎯 Sürpriz Adayı: <b>{len(surprises)}</b>",
+        f"  ℹ️ <i>{api_note}</i>",
         "╚════════════════════════╝\n",
     ]
 
     if not surprises:
-        lines.append("Önümüzdeki 48 saatteki bültende kriterleri geçen sürpriz eşleşme bulunamadı.")
+        lines.append("Bugünkü bültende kriterleri geçen sürpriz eşleşme bulunamadı.")
         return "\n".join(lines)
 
     for s in surprises[:15]:
@@ -344,7 +312,11 @@ def main():
     now_tsi = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=3)
     today_str = now_tsi.strftime("%d.%m.%Y %H:%M")
 
-    upcoming = fetch_todays_matches()
+    upcoming, api_note = fetch_todays_matches()
+    if not upcoming and "API Hatası" in api_note:
+        send_telegram_message(f"⚠️ <b>OptaOdds Uyarı ({today_str})</b>\n{api_note}")
+        return
+
     records = download_history()
     surprises = analyze_surprises(upcoming, records)
 
@@ -356,9 +328,8 @@ def main():
     with open(DATA_FILE, "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
 
-    msg = build_telegram_report(today_str, len(upcoming), surprises)
+    msg = build_telegram_report(today_str, api_note, len(upcoming), surprises)
     send_telegram_message(msg)
-    print(f"Tamamlandı: {len(surprises)} sürpriz adayı Telegram'a gönderildi.")
 
 
 if __name__ == "__main__":
