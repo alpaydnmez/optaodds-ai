@@ -1,5 +1,36 @@
 {
-  "current_date": "23.12.2026 12:55",
+  "current_date": "23.12.2026 12:58",
   "total_scanned": 1,
-  "surprise_picks": []
+  "surprise_picks": [
+    {
+      "sport_key": "soccer_greece_super_league",
+      "div_code": "G1",
+      "league": "Super League - Greece",
+      "home": "Olympiakos Piraeus",
+      "away": "AEK Athens",
+      "match": "Olympiakos Piraeus - AEK Athens",
+      "time": "23.12 21:00",
+      "odds_1": 1.8,
+      "odds_x": 3.55,
+      "odds_2": 4.3,
+      "tags": [
+        "İY/MS Dönüş (%3.2)"
+      ],
+      "total_matched": 2072,
+      "same_league_count": 14,
+      "donus_12": 20,
+      "donus_21": 46,
+      "donus_pct": 3.2,
+      "plus6": 96,
+      "plus6_pct": 4.6,
+      "avg_corners": 10.52,
+      "samples": [
+        "⭐ [AYNI LİG] 2022-04-09 | G1 | OFI Crete 1-2 Apollon (İY/MS: 2/2)",
+        "⭐ [AYNI LİG] 2022-02-13 | G1 | Olympiakos 1-0 AEK (İY/MS: X/1)",
+        "⭐ [AYNI LİG] 2020-12-06 | G1 | OFI Crete 0-2 Apollon (İY/MS: 2/2)",
+        "⭐ [AYNI LİG] 2020-11-04 | G1 | Giannina 1-2 Larisa (İY/MS: X/2)",
+        "⭐ [AYNI LİG] 2020-10-26 | G1 | Atromitos 2-0 Panetolikos (İY/MS: 1/1)"
+      ]
+    }
+  ]
 }
