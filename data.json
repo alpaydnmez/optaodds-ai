@@ -1,10 +1,703 @@
 {
-  "current_date": "26.12.2026 03:13",
-  "total_scanned": 1,
+  "current_date": "26.12.2026 03:16",
+  "total_scanned": 59,
   "surprise_picks": [
     {
+      "sport_key": "soccer_epl",
+      "div_code": "E0",
+      "league": "EPL",
+      "home": "Ipswich Town",
+      "away": "Brentford",
+      "match": "Ipswich Town - Brentford",
+      "time": "26.12 18:00",
+      "odds_1": 4.3,
+      "odds_x": 4.4,
+      "odds_2": 1.62,
+      "tags": [
+        "+6 Gol (%22.2)"
+      ],
+      "total_matched": 9,
+      "same_league_count": 1,
+      "donus_12": 0,
+      "donus_21": 0,
+      "donus_pct": 0.0,
+      "plus6": 2,
+      "plus6_pct": 22.2,
+      "avg_corners": 8.83,
+      "samples": [
+        "⭐ [AYNI LİG] 2024-12-15 | E0 | Southampton 0-5 Tottenham (İY/MS: 2/2)",
+        "2023-06-03 | T1 | Kasimpasa 2-5 Besiktas (İY/MS: 2/2) ⚡+6",
+        "2019-08-09 | USA | FC Cincinnati 1-5 Toronto FC (İY/MS: -/2) ⚡+6",
+        "2025-05-18 | D2 | Karlsruhe 3-0 Paderborn (İY/MS: X/1)",
+        "2023-12-03 | N1 | Nijmegen 1-2 Ajax (İY/MS: X/2)"
+      ]
+    },
+    {
+      "sport_key": "soccer_epl",
+      "div_code": "E0",
+      "league": "EPL",
+      "home": "Newcastle United",
+      "away": "Manchester City",
+      "match": "Newcastle United - Manchester City",
+      "time": "26.12 23:00",
+      "odds_1": 3.68,
+      "odds_x": 4.03,
+      "odds_2": 1.95,
+      "tags": [
+        "+6 Gol (%16.7)"
+      ],
+      "total_matched": 12,
+      "same_league_count": 2,
+      "donus_12": 0,
+      "donus_21": 0,
+      "donus_pct": 0.0,
+      "plus6": 2,
+      "plus6_pct": 16.7,
+      "avg_corners": 9.36,
+      "samples": [
+        "⭐ [AYNI LİG] 2024-04-06 | E0 | Luton 2-1 Bournemouth (İY/MS: X/1)",
+        "⭐ [AYNI LİG] 2022-10-16 | E0 | Liverpool 1-0 Man City (İY/MS: X/1)",
+        "2024-09-22 | SP1 | Villarreal 1-5 Barcelona (İY/MS: 2/2) ⚡+6",
+        "2019-08-18 | DEN | Silkeborg 3-3 Sonderjyske (İY/MS: -/X) ⚡+6",
+        "2024-10-26 | D1 | Augsburg 2-1 Dortmund (İY/MS: X/1)"
+      ]
+    },
+    {
+      "sport_key": "soccer_england_league1",
+      "div_code": "E2",
+      "league": "League 1",
+      "home": "Huddersfield Town",
+      "away": "Blackpool",
+      "match": "Huddersfield Town - Blackpool",
+      "time": "26.12 18:00",
+      "odds_1": 1.3,
+      "odds_x": 4.8,
+      "odds_2": 7.5,
+      "tags": [
+        "+6 Gol (%15.6)"
+      ],
+      "total_matched": 32,
+      "same_league_count": 1,
+      "donus_12": 0,
+      "donus_21": 0,
+      "donus_pct": 0.0,
+      "plus6": 5,
+      "plus6_pct": 15.6,
+      "avg_corners": 9.75,
+      "samples": [
+        "⭐ [AYNI LİG] 2023-04-29 | E2 | Plymouth 1-0 Burton (İY/MS: 1/1)",
+        "2024-08-11 | B1 | Antwerp 6-1 St Truiden (İY/MS: 1/1) ⚡+6",
+        "2021-12-26 | SC2 | Cove Rangers 4-2 East Fife (İY/MS: X/1) ⚡+6",
+        "2019-05-20 | NOR | Molde 5-1 Viking (İY/MS: -/1) ⚡+6",
+        "2016-10-29 | SUI | Sion 5-1 Lugano (İY/MS: -/1) ⚡+6"
+      ]
+    },
+    {
+      "sport_key": "soccer_england_league1",
+      "div_code": "E2",
+      "league": "League 1",
+      "home": "Oxford United",
+      "away": "Plymouth Argyle",
+      "match": "Oxford United - Plymouth Argyle",
+      "time": "26.12 18:00",
+      "odds_1": 1.83,
+      "odds_x": 3.8,
+      "odds_2": 3.9,
+      "tags": [
+        "İY/MS Dönüş (%5.8)",
+        "+6 Gol (%9.6)"
+      ],
+      "total_matched": 208,
+      "same_league_count": 4,
+      "donus_12": 4,
+      "donus_21": 8,
+      "donus_pct": 5.8,
+      "plus6": 20,
+      "plus6_pct": 9.6,
+      "avg_corners": 10.09,
+      "samples": [
+        "⭐ [AYNI LİG] 2024-11-23 | E2 | Bolton 2-1 Blackpool (İY/MS: 2/1) 🔥2/1",
+        "⭐ [AYNI LİG] 2021-05-09 | E2 | Wigan 3-4 Swindon (İY/MS: 1/2) 🔥1/2 ⚡+6",
+        "⭐ [AYNI LİG] 2020-12-01 | E2 | Crewe 4-2 Swindon (İY/MS: 2/1) 🔥2/1 ⚡+6",
+        "⭐ [AYNI LİG] 2019-10-12 | E2 | Peterboro 2-0 Lincoln (İY/MS: X/1)",
+        "2024-07-07 | NOR | Bodo/Glimt 5-1 Brann (İY/MS: -/1) ⚡+6"
+      ]
+    },
+    {
+      "sport_key": "soccer_england_league2",
+      "div_code": "E3",
+      "league": "League 2",
+      "home": "Rotherham United",
+      "away": "Rochdale",
+      "match": "Rotherham United - Rochdale",
+      "time": "26.12 18:00",
+      "odds_1": 1.89,
+      "odds_x": 3.5,
+      "odds_2": 3.55,
+      "tags": [
+        "+6 Gol (%10.4)"
+      ],
+      "total_matched": 154,
+      "same_league_count": 10,
+      "donus_12": 2,
+      "donus_21": 3,
+      "donus_pct": 3.2,
+      "plus6": 16,
+      "plus6_pct": 10.4,
+      "avg_corners": 10.52,
+      "samples": [
+        "⭐ [AYNI LİG] 2025-03-15 | E3 | Swindon 3-3 Cheltenham (İY/MS: X/X) ⚡+6",
+        "⭐ [AYNI LİG] 2023-10-21 | E3 | Colchester 1-2 Harrogate (İY/MS: X/2)",
+        "⭐ [AYNI LİG] 2021-03-06 | E3 | Tranmere 0-1 Crawley Town (İY/MS: X/2)",
+        "⭐ [AYNI LİG] 2005-08-06 | E3 | Cheltenham 2-1 Bury (İY/MS: X/1)",
+        "⭐ [AYNI LİG] 2005-04-30 | E3 | Wycombe 3-2 Leyton Orient (İY/MS: 1/1)"
+      ]
+    },
+    {
+      "sport_key": "soccer_england_league1",
+      "div_code": "E2",
+      "league": "League 1",
+      "home": "Burton Albion",
+      "away": "Sheffield Wednesday",
+      "match": "Burton Albion - Sheffield Wednesday",
+      "time": "26.12 18:00",
+      "odds_1": 3.5,
+      "odds_x": 3.6,
+      "odds_2": 1.97,
+      "tags": [
+        "İY/MS Dönüş (%4.9)",
+        "+6 Gol (%8.3)"
+      ],
+      "total_matched": 326,
+      "same_league_count": 19,
+      "donus_12": 7,
+      "donus_21": 9,
+      "donus_pct": 4.9,
+      "plus6": 27,
+      "plus6_pct": 8.3,
+      "avg_corners": 10.1,
+      "samples": [
+        "⭐ [AYNI LİG] 2023-09-16 | E2 | Reading 2-1 Bolton (İY/MS: 2/1) 🔥2/1",
+        "⭐ [AYNI LİG] 2022-02-08 | E2 | Crewe 1-4 Plymouth (İY/MS: 1/2) 🔥1/2",
+        "⭐ [AYNI LİG] 2024-12-03 | E2 | Exeter 2-2 Wycombe (İY/MS: 1/X)",
+        "⭐ [AYNI LİG] 2024-09-21 | E2 | Rotherham 0-2 Birmingham (İY/MS: 2/2)",
+        "⭐ [AYNI LİG] 2024-04-27 | E2 | Reading 3-2 Blackpool (İY/MS: X/1)"
+      ]
+    },
+    {
+      "sport_key": "soccer_epl",
+      "div_code": "E0",
+      "league": "EPL",
+      "home": "Hull City",
+      "away": "Liverpool",
+      "match": "Hull City - Liverpool",
+      "time": "26.12 20:30",
+      "odds_1": 6.47,
+      "odds_x": 4.83,
+      "odds_2": 1.49,
+      "tags": [
+        "+6 Gol (%12.5)"
+      ],
+      "total_matched": 8,
+      "same_league_count": 1,
+      "donus_12": 0,
+      "donus_21": 0,
+      "donus_pct": 0.0,
+      "plus6": 1,
+      "plus6_pct": 12.5,
+      "avg_corners": 10.0,
+      "samples": [
+        "⭐ [AYNI LİG] 2023-10-07 | E0 | Luton 0-1 Tottenham (İY/MS: X/2)",
+        "2023-02-26 | N1 | For Sittard 2-4 Feyenoord (İY/MS: 2/2) ⚡+6",
+        "2024-05-11 | P1 | Estoril 0-1 Sp Lisbon (İY/MS: X/2)",
+        "2024-04-12 | E1 | Plymouth 1-0 Leicester (İY/MS: 1/1)",
+        "2023-05-06 | SWE | Varberg 0-2 Hacken (İY/MS: -/2)"
+      ]
+    },
+    {
+      "sport_key": "soccer_england_league2",
+      "div_code": "E3",
+      "league": "League 2",
+      "home": "Barnet",
+      "away": "Colchester United",
+      "match": "Barnet - Colchester United",
+      "time": "26.12 18:00",
+      "odds_1": 1.46,
+      "odds_x": 4.3,
+      "odds_2": 5.95,
+      "tags": [
+        "+6 Gol (%9.5)"
+      ],
+      "total_matched": 294,
+      "same_league_count": 2,
+      "donus_12": 2,
+      "donus_21": 6,
+      "donus_pct": 2.7,
+      "plus6": 28,
+      "plus6_pct": 9.5,
+      "avg_corners": 10.65,
+      "samples": [
+        "⭐ [AYNI LİG] 2025-04-21 | E3 | Notts County 1-2 Cheltenham (İY/MS: 1/2) 🔥1/2",
+        "⭐ [AYNI LİG] 2023-10-28 | E3 | Mansfield 2-1 Walsall (İY/MS: 1/1)",
+        "2024-08-31 | EC | Barnet 7-0 Tamworth (İY/MS: 1/1) ⚡+6",
+        "2024-08-18 | T1 | Besiktas 4-2 Antalyaspor (İY/MS: 1/1) ⚡+6",
+        "2024-03-16 | E1 | Ipswich 6-0 Sheffield Weds (İY/MS: 1/1) ⚡+6"
+      ]
+    },
+    {
+      "sport_key": "soccer_england_league2",
+      "div_code": "E3",
+      "league": "League 2",
+      "home": "Oldham Athletic",
+      "away": "York City",
+      "match": "Oldham Athletic - York City",
+      "time": "26.12 18:00",
+      "odds_1": 2.65,
+      "odds_x": 3.4,
+      "odds_2": 2.33,
+      "tags": [
+        "İY/MS Dönüş (%4.0)",
+        "+6 Gol (%7.0)"
+      ],
+      "total_matched": 100,
+      "same_league_count": 15,
+      "donus_12": 3,
+      "donus_21": 1,
+      "donus_pct": 4.0,
+      "plus6": 7,
+      "plus6_pct": 7.0,
+      "avg_corners": 10.59,
+      "samples": [
+        "⭐ [AYNI LİG] 2008-04-01 | E3 | Barnet 0-0 Darlington (İY/MS: X/X)",
+        "⭐ [AYNI LİG] 2008-03-29 | E3 | Dag and Red 0-3 Chesterfield (İY/MS: 2/2)",
+        "⭐ [AYNI LİG] 2008-03-22 | E3 | Mansfield 1-2 Grimsby (İY/MS: 2/2)",
+        "⭐ [AYNI LİG] 2008-03-12 | E3 | Chester 0-1 Bradford (İY/MS: X/2)",
+        "⭐ [AYNI LİG] 2008-03-08 | E3 | Mansfield 0-4 Rochdale (İY/MS: 2/2)"
+      ]
+    },
+    {
+      "sport_key": "soccer_epl",
+      "div_code": "E0",
+      "league": "EPL",
+      "home": "Tottenham Hotspur",
+      "away": "Bournemouth",
+      "match": "Tottenham Hotspur - Bournemouth",
+      "time": "26.12 18:00",
+      "odds_1": 2.25,
+      "odds_x": 3.62,
+      "odds_2": 3.22,
+      "tags": [
+        "İY/MS Dönüş (%7.2)"
+      ],
+      "total_matched": 139,
+      "same_league_count": 17,
+      "donus_12": 4,
+      "donus_21": 6,
+      "donus_pct": 7.2,
+      "plus6": 5,
+      "plus6_pct": 3.6,
+      "avg_corners": 10.79,
+      "samples": [
+        "⭐ [AYNI LİG] 2024-09-28 | E0 | Brentford 1-1 West Ham (İY/MS: 1/X)",
+        "⭐ [AYNI LİG] 2024-03-30 | E0 | Bournemouth 2-1 Everton (İY/MS: X/1)",
+        "⭐ [AYNI LİG] 2023-12-26 | E0 | Bournemouth 3-0 Fulham (İY/MS: 1/1)",
+        "⭐ [AYNI LİG] 2023-01-03 | E0 | Leicester 0-1 Fulham (İY/MS: 2/2)",
+        "⭐ [AYNI LİG] 2021-12-15 | E0 | Arsenal 2-0 West Ham (İY/MS: X/1)"
+      ]
+    },
+    {
+      "sport_key": "soccer_england_league1",
+      "div_code": "E2",
+      "league": "League 1",
+      "home": "Milton Keynes Dons",
+      "away": "Leyton Orient",
+      "match": "Milton Keynes Dons - Leyton Orient",
+      "time": "26.12 18:00",
+      "odds_1": 1.79,
+      "odds_x": 3.8,
+      "odds_2": 4.1,
+      "tags": [
+        "+6 Gol (%8.4)"
+      ],
+      "total_matched": 225,
+      "same_league_count": 10,
+      "donus_12": 2,
+      "donus_21": 3,
+      "donus_pct": 2.2,
+      "plus6": 19,
+      "plus6_pct": 8.4,
+      "avg_corners": 10.6,
+      "samples": [
+        "⭐ [AYNI LİG] 2024-10-26 | E2 | Reading 1-0 Bristol Rvs (İY/MS: X/1)",
+        "⭐ [AYNI LİG] 2024-09-14 | E2 | Mansfield 2-1 Cambridge (İY/MS: 1/1)",
+        "⭐ [AYNI LİG] 2024-04-13 | E2 | Barnsley 2-2 Reading (İY/MS: X/X)",
+        "⭐ [AYNI LİG] 2023-10-07 | E2 | Oxford 2-1 Bristol Rvs (İY/MS: 1/1)",
+        "⭐ [AYNI LİG] 2022-08-20 | E2 | Peterboro 4-0 Lincoln (İY/MS: 1/1)"
+      ]
+    },
+    {
+      "sport_key": "soccer_efl_champ",
+      "div_code": "E1",
+      "league": "Championship",
+      "home": "Charlton Athletic",
+      "away": "Southampton",
+      "match": "Charlton Athletic - Southampton",
+      "time": "26.12 18:00",
+      "odds_1": 3.7,
+      "odds_x": 3.55,
+      "odds_2": 1.83,
+      "tags": [
+        "+6 Gol (%8.0)"
+      ],
+      "total_matched": 163,
+      "same_league_count": 3,
+      "donus_12": 2,
+      "donus_21": 2,
+      "donus_pct": 2.5,
+      "plus6": 13,
+      "plus6_pct": 8.0,
+      "avg_corners": 10.63,
+      "samples": [
+        "⭐ [AYNI LİG] 2012-01-31 | E1 | Ipswich 5-1 West Ham (İY/MS: 1/1) ⚡+6",
+        "⭐ [AYNI LİG] 2009-05-03 | E1 | Charlton 4-2 Norwich (İY/MS: 1/1) ⚡+6",
+        "⭐ [AYNI LİG] 2012-03-20 | E1 | Peterboro 3-1 Reading (İY/MS: 1/1)",
+        "2021-10-16 | SC2 | East Fife 4-2 Cove Rangers (İY/MS: 1/1) ⚡+6",
+        "2017-11-24 | F2 | Valenciennes 4-2 Lorient (İY/MS: 1/1) ⚡+6"
+      ]
+    },
+    {
+      "sport_key": "soccer_england_league2",
+      "div_code": "E3",
+      "league": "League 2",
+      "home": "Bristol Rovers",
+      "away": "Walsall",
+      "match": "Bristol Rovers - Walsall",
+      "time": "26.12 18:00",
+      "odds_1": 2.43,
+      "odds_x": 3.35,
+      "odds_2": 2.55,
+      "tags": [
+        "+6 Gol (%7.9)"
+      ],
+      "total_matched": 239,
+      "same_league_count": 37,
+      "donus_12": 2,
+      "donus_21": 4,
+      "donus_pct": 2.5,
+      "plus6": 19,
+      "plus6_pct": 7.9,
+      "avg_corners": 10.68,
+      "samples": [
+        "⭐ [AYNI LİG] 2008-03-29 | E3 | Morecambe 5-1 Rotherham (İY/MS: 1/1) ⚡+6",
+        "⭐ [AYNI LİG] 2004-08-07 | E3 | Bury 3-1 Yeovil (İY/MS: 2/1) 🔥2/1",
+        "⭐ [AYNI LİG] 2008-04-19 | E3 | Wrexham 1-0 Notts County (İY/MS: X/1)",
+        "⭐ [AYNI LİG] 2008-03-29 | E3 | Brentford 0-2 Rochdale (İY/MS: X/2)",
+        "⭐ [AYNI LİG] 2008-03-22 | E3 | Morecambe 0-1 Wycombe (İY/MS: 2/2)"
+      ]
+    },
+    {
+      "sport_key": "soccer_england_league2",
+      "div_code": "E3",
+      "league": "League 2",
+      "home": "Crawley Town",
+      "away": "Gillingham",
+      "match": "Crawley Town - Gillingham",
+      "time": "26.12 18:00",
+      "odds_1": 2.85,
+      "odds_x": 3.25,
+      "odds_2": 2.26,
+      "tags": [
+        "İY/MS Dönüş (%5.9)"
+      ],
+      "total_matched": 375,
+      "same_league_count": 59,
+      "donus_12": 13,
+      "donus_21": 9,
+      "donus_pct": 5.9,
+      "plus6": 17,
+      "plus6_pct": 4.5,
+      "avg_corners": 10.83,
+      "samples": [
+        "⭐ [AYNI LİG] 2008-02-12 | E3 | Shrewsbury 3-3 Milton Keynes Dons (İY/MS: 2/X) ⚡+6",
+        "⭐ [AYNI LİG] 2007-12-29 | E3 | Morecambe 3-2 Peterboro (İY/MS: 2/1) 🔥2/1",
+        "⭐ [AYNI LİG] 2007-11-06 | E3 | Lincoln 2-4 Chesterfield (İY/MS: 2/2) ⚡+6",
+        "⭐ [AYNI LİG] 2006-09-09 | E3 | Wrexham 2-1 Swindon (İY/MS: 2/1) 🔥2/1",
+        "⭐ [AYNI LİG] 2006-04-15 | E3 | Torquay 1-2 Cheltenham (İY/MS: 1/2) 🔥1/2"
+      ]
+    },
+    {
+      "sport_key": "soccer_england_league2",
+      "div_code": "E3",
+      "league": "League 2",
+      "home": "Salford City",
+      "away": "Grimsby Town",
+      "match": "Salford City - Grimsby Town",
+      "time": "26.12 18:00",
+      "odds_1": 2.3,
+      "odds_x": 3.3,
+      "odds_2": 2.75,
+      "tags": [
+        "İY/MS Dönüş (%5.9)"
+      ],
+      "total_matched": 837,
+      "same_league_count": 214,
+      "donus_12": 19,
+      "donus_21": 30,
+      "donus_pct": 5.9,
+      "plus6": 38,
+      "plus6_pct": 4.5,
+      "avg_corners": 10.94,
+      "samples": [
+        "⭐ [AYNI LİG] 2008-03-22 | E3 | Barnet 5-2 Lincoln (İY/MS: 1/1) ⚡+6",
+        "⭐ [AYNI LİG] 2007-12-26 | E3 | Morecambe 5-3 Chester (İY/MS: 1/1) ⚡+6",
+        "⭐ [AYNI LİG] 2007-11-03 | E3 | Hereford 5-1 Darlington (İY/MS: 1/1) ⚡+6",
+        "⭐ [AYNI LİG] 2007-10-20 | E3 | Stockport 1-2 Chester (İY/MS: 1/2) 🔥1/2",
+        "⭐ [AYNI LİG] 2007-10-02 | E3 | Barnet 2-1 Wycombe (İY/MS: 2/1) 🔥2/1"
+      ]
+    },
+    {
+      "sport_key": "soccer_belgium_first_div",
+      "div_code": "B1",
+      "league": "Belgium First Div",
+      "home": "Leuven",
+      "away": "Westerlo",
+      "match": "Leuven - Westerlo",
+      "time": "26.12 20:15",
+      "odds_1": 1.95,
+      "odds_x": 3.75,
+      "odds_2": 3.35,
+      "tags": [
+        "İY/MS Dönüş (%5.8)"
+      ],
+      "total_matched": 173,
+      "same_league_count": 12,
+      "donus_12": 4,
+      "donus_21": 6,
+      "donus_pct": 5.8,
+      "plus6": 8,
+      "plus6_pct": 4.6,
+      "avg_corners": 9.94,
+      "samples": [
+        "⭐ [AYNI LİG] 2022-10-15 | B1 | Kortrijk 1-3 Waregem (İY/MS: 1/2) 🔥1/2",
+        "⭐ [AYNI LİG] 2022-08-27 | B1 | Oud-Heverlee Leuven 2-1 Oostende (İY/MS: 2/1) 🔥2/1",
+        "⭐ [AYNI LİG] 2025-01-11 | B1 | Westerlo 1-2 St Truiden (İY/MS: X/2)",
+        "⭐ [AYNI LİG] 2024-02-03 | B1 | Westerlo 0-3 Oud-Heverlee Leuven (İY/MS: 2/2)",
+        "⭐ [AYNI LİG] 2023-10-08 | B1 | Gent 1-1 Genk (İY/MS: X/X)"
+      ]
+    },
+    {
+      "sport_key": "soccer_belgium_first_div",
+      "div_code": "B1",
+      "league": "Belgium First Div",
+      "home": "KV Kortrijk",
+      "away": "Cercle Brugge KSV",
+      "match": "KV Kortrijk - Cercle Brugge KSV",
+      "time": "26.12 18:00",
+      "odds_1": 2.33,
+      "odds_x": 3.3,
+      "odds_2": 2.6,
+      "tags": [
+        "İY/MS Dönüş (%5.1)"
+      ],
+      "total_matched": 312,
+      "same_league_count": 14,
+      "donus_12": 8,
+      "donus_21": 8,
+      "donus_pct": 5.1,
+      "plus6": 16,
+      "plus6_pct": 5.1,
+      "avg_corners": 10.92,
+      "samples": [
+        "⭐ [AYNI LİG] 2003-09-27 | B1 | Lierse 3-5 Genk (İY/MS: 1/2) 🔥1/2 ⚡+6",
+        "⭐ [AYNI LİG] 2009-04-19 | B1 | Dender 3-1 Roeselare (İY/MS: 1/1)",
+        "⭐ [AYNI LİG] 2007-01-21 | B1 | Gent 0-0 Club Brugge (İY/MS: X/X)",
+        "⭐ [AYNI LİG] 2006-10-28 | B1 | Bergen 0-0 Waregem (İY/MS: X/X)",
+        "⭐ [AYNI LİG] 2005-08-13 | B1 | Mouscron 0-2 Lokeren (İY/MS: X/2)"
+      ]
+    },
+    {
+      "sport_key": "soccer_spl",
+      "div_code": "SC0",
+      "league": "Premiership - Scotland",
+      "home": "St Johnstone",
+      "away": "Aberdeen",
+      "match": "St Johnstone - Aberdeen",
+      "time": "26.12 18:00",
+      "odds_1": 2.3,
+      "odds_x": 3.3,
+      "odds_2": 2.8,
+      "tags": [
+        "İY/MS Dönüş (%5.8)"
+      ],
+      "total_matched": 954,
+      "same_league_count": 55,
+      "donus_12": 22,
+      "donus_21": 33,
+      "donus_pct": 5.8,
+      "plus6": 41,
+      "plus6_pct": 4.3,
+      "avg_corners": 10.9,
+      "samples": [
+        "⭐ [AYNI LİG] 2007-12-29 | SC0 | Falkirk 2-1 Hearts (İY/MS: 2/1) 🔥2/1",
+        "⭐ [AYNI LİG] 2007-09-29 | SC0 | Inverness C 4-2 Falkirk (İY/MS: 1/1) ⚡+6",
+        "⭐ [AYNI LİG] 2006-09-23 | SC0 | Dunfermline 2-1 St Mirren (İY/MS: 2/1) 🔥2/1",
+        "⭐ [AYNI LİG] 2006-02-11 | SC0 | Inverness C 3-3 Kilmarnock (İY/MS: X/X) ⚡+6",
+        "⭐ [AYNI LİG] 2005-10-22 | SC0 | Falkirk 1-3 Dundee United (İY/MS: 1/2) 🔥1/2"
+      ]
+    },
+    {
+      "sport_key": "soccer_belgium_first_div",
+      "div_code": "B1",
+      "league": "Belgium First Div",
+      "home": "RAAL La Louvière",
+      "away": "SK Beveren",
+      "match": "RAAL La Louvière - SK Beveren",
+      "time": "26.12 22:45",
+      "odds_1": 2.8,
+      "odds_x": 3.35,
+      "odds_2": 2.4,
+      "tags": [
+        "İY/MS Dönüş (%4.0)"
+      ],
+      "total_matched": 925,
+      "same_league_count": 35,
+      "donus_12": 23,
+      "donus_21": 14,
+      "donus_pct": 4.0,
+      "plus6": 51,
+      "plus6_pct": 5.5,
+      "avg_corners": 10.37,
+      "samples": [
+        "⭐ [AYNI LİG] 2024-04-14 | B1 | Kortrijk 1-2 Charleroi (İY/MS: 1/2) 🔥1/2",
+        "⭐ [AYNI LİG] 2021-08-21 | B1 | Seraing 2-1 Cercle Brugge (İY/MS: 2/1) 🔥2/1",
+        "⭐ [AYNI LİG] 2016-09-24 | B1 | Mechelen 2-3 Waregem (İY/MS: 1/2) 🔥1/2",
+        "⭐ [AYNI LİG] 2015-12-26 | B1 | Waasland-Beveren 2-3 Lokeren (İY/MS: 1/2) 🔥1/2",
+        "⭐ [AYNI LİG] 2024-12-22 | B1 | Standard 0-1 Gent (İY/MS: X/2)"
+      ]
+    },
+    {
+      "sport_key": "soccer_efl_champ",
+      "div_code": "E1",
+      "league": "Championship",
+      "home": "Portsmouth",
+      "away": "Watford",
+      "match": "Portsmouth - Watford",
+      "time": "26.12 18:00",
+      "odds_1": 1.83,
+      "odds_x": 3.25,
+      "odds_2": 3.6,
+      "tags": [
+        "İY/MS Dönüş (%6.2)"
+      ],
+      "total_matched": 513,
+      "same_league_count": 123,
+      "donus_12": 12,
+      "donus_21": 20,
+      "donus_pct": 6.2,
+      "plus6": 17,
+      "plus6_pct": 3.3,
+      "avg_corners": 10.64,
+      "samples": [
+        "⭐ [AYNI LİG] 2007-04-07 | E1 | Ipswich 5-1 Barnsley (İY/MS: 1/1) ⚡+6",
+        "⭐ [AYNI LİG] 2006-11-28 | E1 | Colchester 5-1 Hull (İY/MS: X/1) ⚡+6",
+        "⭐ [AYNI LİG] 2006-10-21 | E1 | Luton 5-1 Leeds (İY/MS: X/1) ⚡+6",
+        "⭐ [AYNI LİG] 2006-09-12 | E1 | Burnley 4-2 Barnsley (İY/MS: 2/1) 🔥2/1 ⚡+6",
+        "⭐ [AYNI LİG] 2005-11-22 | E1 | Stoke 1-2 Derby (İY/MS: 1/2) 🔥1/2"
+      ]
+    },
+    {
+      "sport_key": "soccer_england_league1",
+      "div_code": "E2",
+      "league": "League 1",
+      "home": "Mansfield Town",
+      "away": "Barnsley",
+      "match": "Mansfield Town - Barnsley",
+      "time": "26.12 18:00",
+      "odds_1": 1.95,
+      "odds_x": 3.8,
+      "odds_2": 3.45,
+      "tags": [
+        "İY/MS Dönüş (%4.1)"
+      ],
+      "total_matched": 222,
+      "same_league_count": 2,
+      "donus_12": 4,
+      "donus_21": 5,
+      "donus_pct": 4.1,
+      "plus6": 12,
+      "plus6_pct": 5.4,
+      "avg_corners": 10.21,
+      "samples": [
+        "⭐ [AYNI LİG] 2024-11-23 | E2 | Peterboro 1-2 Reading (İY/MS: 2/2)",
+        "⭐ [AYNI LİG] 2024-10-19 | E2 | Wycombe 3-1 Peterboro (İY/MS: X/1)",
+        "2025-05-18 | T1 | Rizespor 6-3 Goztep (İY/MS: X/1) ⚡+6",
+        "2025-03-02 | D2 | Magdeburg 4-1 Darmstadt (İY/MS: 2/1) 🔥2/1",
+        "2025-01-15 | D1 | Stuttgart 2-1 RB Leipzig (İY/MS: 2/1) 🔥2/1"
+      ]
+    },
+    {
+      "sport_key": "soccer_england_league2",
+      "div_code": "E3",
+      "league": "League 2",
+      "home": "Shrewsbury Town",
+      "away": "Swindon Town",
+      "match": "Shrewsbury Town - Swindon Town",
+      "time": "26.12 18:00",
+      "odds_1": 1.99,
+      "odds_x": 3.35,
+      "odds_2": 3.35,
+      "tags": [
+        "İY/MS Dönüş (%4.1)"
+      ],
+      "total_matched": 266,
+      "same_league_count": 15,
+      "donus_12": 5,
+      "donus_21": 6,
+      "donus_pct": 4.1,
+      "plus6": 13,
+      "plus6_pct": 4.9,
+      "avg_corners": 10.42,
+      "samples": [
+        "⭐ [AYNI LİG] 2008-04-26 | E3 | Darlington 2-3 Dag and Red (İY/MS: 1/2) 🔥1/2",
+        "⭐ [AYNI LİG] 2008-04-19 | E3 | Bury 1-0 Macclesfield (İY/MS: 1/1)",
+        "⭐ [AYNI LİG] 2008-04-01 | E3 | Rochdale 2-1 Bradford (İY/MS: 1/1)",
+        "⭐ [AYNI LİG] 2008-03-29 | E3 | Barnet 3-2 Wrexham (İY/MS: 1/1)",
+        "⭐ [AYNI LİG] 2008-03-24 | E3 | Shrewsbury 0-0 Notts County (İY/MS: X/X)"
+      ]
+    },
+    {
+      "sport_key": "soccer_england_league1",
+      "div_code": "E2",
+      "league": "League 1",
+      "home": "Notts County",
+      "away": "Cambridge United",
+      "match": "Notts County - Cambridge United",
+      "time": "26.12 18:00",
+      "odds_1": 1.93,
+      "odds_x": 3.35,
+      "odds_2": 3.95,
+      "tags": [
+        "İY/MS Dönüş (%4.0)"
+      ],
+      "total_matched": 1843,
+      "same_league_count": 137,
+      "donus_12": 29,
+      "donus_21": 44,
+      "donus_pct": 4.0,
+      "plus6": 87,
+      "plus6_pct": 4.7,
+      "avg_corners": 10.54,
+      "samples": [
+        "⭐ [AYNI LİG] 2024-02-10 | E2 | Lincoln 2-1 Fleetwood Town (İY/MS: 2/1) 🔥2/1",
+        "⭐ [AYNI LİG] 2020-12-12 | E2 | Charlton 5-2 AFC Wimbledon (İY/MS: 2/1) 🔥2/1 ⚡+6",
+        "⭐ [AYNI LİG] 2012-12-29 | E2 | Milton Keynes Dons 2-3 Coventry (İY/MS: 1/2) 🔥1/2",
+        "⭐ [AYNI LİG] 2011-05-07 | E2 | Sheffield Weds 1-2 Exeter (İY/MS: 1/2) 🔥1/2",
+        "⭐ [AYNI LİG] 2011-03-19 | E2 | Exeter 2-3 Yeovil (İY/MS: 1/2) 🔥1/2"
+      ]
+    },
+    {
       "sport_key": "soccer_australia_aleague",
-      "div_code": "",
+      "div_code": "AUS",
       "league": "A-League",
       "home": "Western Sydney Wanderers",
       "away": "Newcastle Jets FC",
@@ -14,22 +707,204 @@
       "odds_x": 4.0,
       "odds_2": 3.9,
       "tags": [
-        "+6 Gol (%12.1)"
+        "+6 Gol (%40.0)"
       ],
-      "total_matched": 33,
+      "total_matched": 5,
       "same_league_count": 0,
       "donus_12": 0,
       "donus_21": 0,
       "donus_pct": 0.0,
-      "plus6": 4,
-      "plus6_pct": 12.1,
-      "avg_corners": 10.82,
+      "plus6": 2,
+      "plus6_pct": 40.0,
+      "avg_corners": 11.0,
       "samples": [
         "2023-12-16 | EC | Aldershot 3-5 Eastleigh (İY/MS: 2/2) ⚡+6",
-        "2021-03-20 | JAP | Hokkaido Consadole Sapporo 3-4 Vissel Kobe (İY/MS: -/2) ⚡+6",
         "2020-12-12 | EC | Chesterfield 6-0 Barnet (İY/MS: 1/1) ⚡+6",
-        "2019-12-14 | B1 | Waregem 5-1 St Truiden (İY/MS: 1/1) ⚡+6",
-        "2025-05-18 | SP2 | Almeria 2-0 Santander (İY/MS: 1/1)"
+        "2025-05-18 | SP2 | Almeria 2-0 Santander (İY/MS: 1/1)",
+        "2022-12-31 | CHN | Meizhou Hakka 1-0 Guangzhou FC (İY/MS: -/1)",
+        "2020-10-06 | AUT | LASK 0-1 SK Rapid (İY/MS: -/2)"
+      ]
+    },
+    {
+      "sport_key": "soccer_england_league1",
+      "div_code": "E2",
+      "league": "League 1",
+      "home": "Peterborough United",
+      "away": "Wycombe Wanderers",
+      "match": "Peterborough United - Wycombe Wanderers",
+      "time": "26.12 18:00",
+      "odds_1": 2.65,
+      "odds_x": 3.5,
+      "odds_2": 2.31,
+      "tags": [
+        "İY/MS Dönüş (%8.5)",
+        "+6 Gol (%8.5)"
+      ],
+      "total_matched": 82,
+      "same_league_count": 0,
+      "donus_12": 4,
+      "donus_21": 3,
+      "donus_pct": 8.5,
+      "plus6": 7,
+      "plus6_pct": 8.5,
+      "avg_corners": 9.5,
+      "samples": [
+        "2024-09-21 | EC | Eastleigh 4-2 Rochdale (İY/MS: 1/1) ⚡+6",
+        "2024-05-13 | ROM | Farul Constanta 3-3 Univ. Craiova (İY/MS: -/X) ⚡+6",
+        "2024-03-02 | EC | Eastleigh 3-3 Solihull (İY/MS: 1/X) ⚡+6",
+        "2022-08-29 | EC | Dorking 1-4 Boreham Wood (İY/MS: 1/2) 🔥1/2",
+        "2020-10-31 | EC | Kings Lynn 3-2 Woking (İY/MS: 2/1) 🔥2/1"
+      ]
+    },
+    {
+      "sport_key": "soccer_england_league1",
+      "div_code": "E2",
+      "league": "League 1",
+      "home": "Leicester City",
+      "away": "Wimbledon",
+      "match": "Leicester City - Wimbledon",
+      "time": "26.12 18:00",
+      "odds_1": 1.28,
+      "odds_x": 5.75,
+      "odds_2": 9.0,
+      "tags": [
+        "+6 Gol (%14.3)"
+      ],
+      "total_matched": 14,
+      "same_league_count": 0,
+      "donus_12": 0,
+      "donus_21": 0,
+      "donus_pct": 0.0,
+      "plus6": 2,
+      "plus6_pct": 14.3,
+      "avg_corners": 8.22,
+      "samples": [
+        "2024-10-20 | SP1 | Barcelona 5-1 Sevilla (İY/MS: 1/1) ⚡+6",
+        "2019-01-19 | T1 | Galatasaray 6-0 Ankaragucu (İY/MS: 1/1) ⚡+6",
+        "2025-05-03 | D2 | FC Koln 1-1 Regensburg (İY/MS: X/X)",
+        "2022-12-27 | T1 | Fenerbahce 4-0 Hatayspor (İY/MS: 1/1)",
+        "2022-08-13 | N1 | Feyenoord 0-0 Heerenveen (İY/MS: X/X)"
+      ]
+    },
+    {
+      "sport_key": "soccer_england_league2",
+      "div_code": "E3",
+      "league": "League 2",
+      "home": "Chesterfield FC",
+      "away": "Northampton Town",
+      "match": "Chesterfield FC - Northampton Town",
+      "time": "26.12 18:00",
+      "odds_1": 1.54,
+      "odds_x": 3.95,
+      "odds_2": 5.0,
+      "tags": [
+        "İY/MS Dönüş (%5.4)",
+        "+6 Gol (%7.5)"
+      ],
+      "total_matched": 93,
+      "same_league_count": 0,
+      "donus_12": 1,
+      "donus_21": 4,
+      "donus_pct": 5.4,
+      "plus6": 7,
+      "plus6_pct": 7.5,
+      "avg_corners": 10.41,
+      "samples": [
+        "2024-10-03 | MEX | U.N.A.M.- Pumas 3-3 Club Tijuana (İY/MS: -/X) ⚡+6",
+        "2024-04-01 | EC | Southend 4-2 Boreham Wood (İY/MS: 1/1) ⚡+6",
+        "2023-08-19 | SC2 | Queen of Sth 3-1 Annan Athletic (İY/MS: 2/1) 🔥2/1",
+        "2019-11-26 | EC | Dover Athletic 3-4 Maidenhead (İY/MS: 2/2) ⚡+6",
+        "2018-12-23 | B1 | Club Brugge 5-1 Antwerp (İY/MS: 1/1) ⚡+6"
+      ]
+    },
+    {
+      "sport_key": "soccer_spl",
+      "div_code": "SC0",
+      "league": "Premiership - Scotland",
+      "home": "Falkirk F.C.",
+      "away": "Dundee United",
+      "match": "Falkirk F.C. - Dundee United",
+      "time": "26.12 18:00",
+      "odds_1": 2.5,
+      "odds_x": 3.5,
+      "odds_2": 2.45,
+      "tags": [
+        "+6 Gol (%8.6)"
+      ],
+      "total_matched": 58,
+      "same_league_count": 0,
+      "donus_12": 2,
+      "donus_21": 0,
+      "donus_pct": 3.4,
+      "plus6": 5,
+      "plus6_pct": 8.6,
+      "avg_corners": 10.07,
+      "samples": [
+        "2025-01-01 | E3 | Notts County 1-2 Walsall (İY/MS: 1/2) 🔥1/2",
+        "2024-10-05 | EC | Fylde 5-2 Aldershot (İY/MS: 1/1) ⚡+6",
+        "2024-03-23 | EC | Altrincham 2-3 Gateshead (İY/MS: 1/2) 🔥1/2",
+        "2023-01-07 | EC | Dorking 1-5 Oldham (İY/MS: 2/2) ⚡+6",
+        "2022-11-12 | SC2 | Alloa 5-1 Queen of Sth (İY/MS: X/1) ⚡+6"
+      ]
+    },
+    {
+      "sport_key": "soccer_epl",
+      "div_code": "E0",
+      "league": "EPL",
+      "home": "Aston Villa",
+      "away": "Leeds United",
+      "match": "Aston Villa - Leeds United",
+      "time": "26.12 15:30",
+      "odds_1": 2.05,
+      "odds_x": 3.65,
+      "odds_2": 3.1,
+      "tags": [
+        "+6 Gol (%10.0)"
+      ],
+      "total_matched": 70,
+      "same_league_count": 0,
+      "donus_12": 1,
+      "donus_21": 0,
+      "donus_pct": 1.4,
+      "plus6": 7,
+      "plus6_pct": 10.0,
+      "avg_corners": 9.35,
+      "samples": [
+        "2025-04-30 | E2 | Mansfield 4-2 Peterboro (İY/MS: 1/1) ⚡+6",
+        "2024-03-30 | SC2 | Cove Rangers 4-2 Stirling (İY/MS: 1/1) ⚡+6",
+        "2024-02-24 | SC2 | Queen of Sth 2-3 Montrose (İY/MS: 1/2) 🔥1/2",
+        "2023-10-03 | EC | Eastleigh 5-2 Ebbsfleet (İY/MS: 1/1) ⚡+6",
+        "2021-07-03 | SUI | Luzern 4-2 St. Gallen (İY/MS: -/1) ⚡+6"
+      ]
+    },
+    {
+      "sport_key": "soccer_italy_serie_b",
+      "div_code": "I2",
+      "league": "Serie B - Italy",
+      "home": "Modena",
+      "away": "Palermo",
+      "match": "Modena - Palermo",
+      "time": "27.12 14:30",
+      "odds_1": 2.12,
+      "odds_x": 3.2,
+      "odds_2": 2.95,
+      "tags": [
+        "İY/MS Dönüş (%3.8)"
+      ],
+      "total_matched": 769,
+      "same_league_count": 0,
+      "donus_12": 13,
+      "donus_21": 16,
+      "donus_pct": 3.8,
+      "plus6": 32,
+      "plus6_pct": 4.2,
+      "avg_corners": 10.88,
+      "samples": [
+        "2008-01-26 | B1 | Genk 3-3 Gent (İY/MS: 2/X) ⚡+6",
+        "2007-08-19 | D2 | Munich 1860 3-1 Kaiserslautern (İY/MS: 2/1) 🔥2/1",
+        "2007-04-28 | SC0 | Motherwell 3-3 Falkirk (İY/MS: 1/X) ⚡+6",
+        "2007-04-07 | P1 | Est Amadora 3-3 Academica (İY/MS: 1/X) ⚡+6",
+        "2007-02-25 | T1 | Sivasspor 1-3 Konyaspor (İY/MS: 1/2) 🔥1/2"
       ]
     }
   ]
