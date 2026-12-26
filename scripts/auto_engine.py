@@ -2,6 +2,7 @@ import os
 import csv
 import io
 import json
+import html
 import datetime
 import requests
 
@@ -12,7 +13,6 @@ DATA_FILE = "data.json"
 
 MATCHES_CSV_URL = "https://raw.githubusercontent.com/edreinoso/Club-Football-Match-Data-2000-2025/main/data/Matches.csv"
 
-# Öncelikli ligler ve Matches.csv Division kodları (Aynı Lig tespiti için)
 LEAGUE_CODE_MAP = {
     "soccer_epl": "E0",
     "soccer_efl_champ": "E1",
@@ -46,12 +46,12 @@ LEAGUE_CODE_MAP = {
     "soccer_japan_j_league": "JPN",
 }
 
-HOURS_AHEAD = 36          # Önümüzdeki 36 saatteki tüm futbol maçları
-MAX_LEAGUES = 25          # Tek taramada en fazla 25 aktif futbol ligi (kotayı korur)
-TOLERANCE = 0.08          # Geçmiş oran eşleşme toleransı
-MIN_MATCHED = 3           # En az kaç geçmiş eşleşme olsun
-MIN_TURNAROUND_PCT = 3.5  # 1/2 veya 2/1 dönüş yüzdesi eşiği
-MIN_PLUS6_PCT = 7.0       # +6 gol yüzdesi eşiği
+HOURS_AHEAD = 36
+MAX_LEAGUES = 25
+TOLERANCE = 0.08
+MIN_MATCHED = 3
+MIN_TURNAROUND_PCT = 3.5
+MIN_PLUS6_PCT = 7.0
 
 
 def download_history():
@@ -109,7 +109,6 @@ def download_history():
 
 
 def get_active_soccer_leagues():
-    """Ücretsiz (0 kota) uçtan o an aktif olan SADECE futbol liglerini çeker ve önceliklendirir."""
     url = "https://api.the-odds-api.com/v4/sports/"
     res = requests.get(url, params={"apiKey": ODDS_API_KEY}, timeout=15)
     if res.status_code != 200:
@@ -122,7 +121,6 @@ def get_active_soccer_leagues():
         if s.get("group") == "Soccer" and s.get("active") and not s.get("has_outrights")
     ]
 
-    # Bilinen/öncelikli ligleri en başa al
     priority = [item for item in soccer_active if item[0] in LEAGUE_CODE_MAP]
     others = [item for item in soccer_active if item[0] not in LEAGUE_CODE_MAP]
     ordered = (priority + others)[:MAX_LEAGUES]
@@ -131,7 +129,6 @@ def get_active_soccer_leagues():
 
 
 def fetch_todays_matches():
-    """Aktif futbol liglerinden önümüzdeki 36 saatteki tüm maçları çeker."""
     leagues, err = get_active_soccer_leagues()
     if err:
         return [], err
@@ -154,7 +151,7 @@ def fetch_todays_matches():
             res = requests.get(url, params=params, timeout=15)
             if "x-requests-remaining" in res.headers:
                 remaining_quota = res.headers["x-requests-remaining"]
-            if res.status_code == 401 or res.status_code == 429:
+            if res.status_code in (401, 429):
                 return upcoming, f"API Kota/Yetki Hatası ({res.status_code})"
             if res.status_code != 200:
                 continue
@@ -291,56 +288,78 @@ def analyze_surprises(upcoming, records):
         key=lambda x: (1 if x["same_league_count"] > 0 else 0, x["donus_pct"] + x["plus6_pct"]),
         reverse=True
     )
+    print(f"Kriterleri geçen sürpriz adayı sayısı: {len(surprises)}")
     return surprises
 
 
-def send_telegram_message(text):
+def send_telegram_messages(blocks):
+    """Blokları HTML etiketlerini bozmadan 3500 karakterlik paketler halinde gönderir."""
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-    max_len = 3800
-    parts = [text[i:i + max_len] for i in range(0, len(text), max_len)] if len(text) > max_len else [text]
-    for part in parts:
+    chunks = []
+    current = ""
+
+    for b in blocks:
+        if len(current) + len(b) + 2 > 3500:
+            if current:
+                chunks.append(current)
+            current = b
+        else:
+            current = f"{current}\n{b}" if current else b
+    if current:
+        chunks.append(current)
+
+    for idx, part in enumerate(chunks, start=1):
         payload = {
             "chat_id": TELEGRAM_CHAT_ID,
             "text": part,
             "parse_mode": "HTML",
             "disable_web_page_preview": True,
         }
-        requests.post(url, json=payload, timeout=15)
+        try:
+            resp = requests.post(url, json=payload, timeout=15)
+            print(f"Telegram Paket {idx}/{len(chunks)} -> HTTP {resp.status_code}")
+            if resp.status_code != 200:
+                print(f"Telegram Hata Detayı: {resp.text}")
+        except Exception as e:
+            print(f"Telegram Bağlantı Hatası: {e}")
 
 
-def build_telegram_report(today_str, api_note, total_scanned, surprises):
-    lines = [
+def build_telegram_blocks(today_str, api_note, total_scanned, surprises):
+    header = "\n".join([
         "╔════════════════════════╗",
         "  💣 <b>GÜNCEL SÜRPRİZ TARAMASI</b> 💣",
-        f"  📅 <b>{today_str}</b>",
+        f"  📅 <b>{html.escape(today_str)}</b>",
         f"  🔍 Taranan Güncel Maç: <b>{total_scanned}</b>",
         f"  🎯 Sürpriz Adayı: <b>{len(surprises)}</b>",
-        f"  ℹ️ <i>{api_note}</i>",
-        "╚════════════════════════╝\n",
-    ]
+        f"  ℹ️ <i>{html.escape(api_note)}</i>",
+        "╚════════════════════════╝",
+    ])
 
     if not surprises:
-        lines.append("Önümüzdeki 36 saatteki bültende kriterleri geçen sürpriz eşleşme bulunamadı.")
-        return "\n".join(lines)
+        return [header + "\n\nÖnümüzdeki 36 saatteki bültende kriterleri geçen sürpriz eşleşme bulunamadı."]
 
+    blocks = [header]
     for s in surprises[:15]:
-        lines.append(f"💥 <b>{s['match']}</b>")
-        lines.append(f"🏆 <i>{s['league']}</i> | ⏰ {s['time']}")
-        lines.append(f"📊 Oranlar: <code>{s['odds_1']} / {s['odds_x']} / {s['odds_2']}</code>")
-        lines.append(f"🚨 <b>Sinyal:</b> {' + '.join(s['tags'])}")
-        lines.append(f"📈 <b>2000-2025 Eşleşme ({s['total_matched']} Maç):</b>")
+        m_lines = [
+            f"💥 <b>{html.escape(s['match'])}</b>",
+            f"🏆 <i>{html.escape(s['league'])}</i> | ⏰ {html.escape(s['time'])}",
+            f"📊 Oranlar: <code>{s['odds_1']} / {s['odds_x']} / {s['odds_2']}</code>",
+            f"🚨 <b>Sinyal:</b> {html.escape(' + '.join(s['tags']))}",
+            f"📈 <b>2000-2025 Eşleşme ({s['total_matched']} Maç):</b>",
+        ]
         if s["same_league_count"] > 0:
-            lines.append(f"   ├ ⭐ <b>AYNI LİGDEN EŞLEŞME: {s['same_league_count']} Maç!</b>")
-        lines.append(f"   ├ 1/2: {s['donus_12']} | 2/1: {s['donus_21']} (Toplam %{s['donus_pct']})")
-        lines.append(f"   ├ +6 Gol: {s['plus6']} maç (%{s['plus6_pct']})")
+            m_lines.append(f"   ├ ⭐ <b>AYNI LİGDEN EŞLEŞME: {s['same_league_count']} Maç!</b>")
+        m_lines.append(f"   ├ 1/2: {s['donus_12']} | 2/1: {s['donus_21']} (Toplam %{s['donus_pct']})")
+        m_lines.append(f"   ├ +6 Gol: {s['plus6']} maç (%{s['plus6_pct']})")
         if s["avg_corners"] is not None:
-            lines.append(f"   └ Ort. Korner: {s['avg_corners']}")
-        lines.append("🧬 <b>Eşleşen Maçlar (Tarih Sıralı):</b>")
+            m_lines.append(f"   └ Ort. Korner: {s['avg_corners']}")
+        m_lines.append("🧬 <b>Eşleşen Maçlar (Tarih Sıralı):</b>")
         for smp in s["samples"]:
-            lines.append(f"   ▫️ <i>{smp}</i>")
-        lines.append("───────────────────────\n")
+            m_lines.append(f"   ▫️ <i>{html.escape(smp)}</i>")
+        m_lines.append("───────────────────────")
+        blocks.append("\n".join(m_lines))
 
-    return "\n".join(lines)
+    return blocks
 
 
 def main():
@@ -349,7 +368,7 @@ def main():
 
     upcoming, api_note = fetch_todays_matches()
     if not upcoming and "API" in api_note and "Hatası" in api_note:
-        send_telegram_message(f"⚠️ <b>OptaOdds Uyarı ({today_str})</b>\n{api_note}")
+        send_telegram_messages([f"⚠️ <b>OptaOdds Uyarı ({html.escape(today_str)})</b>\n{html.escape(api_note)}"])
         return
 
     records = download_history()
@@ -363,8 +382,8 @@ def main():
     with open(DATA_FILE, "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
 
-    msg = build_telegram_report(today_str, api_note, len(upcoming), surprises)
-    send_telegram_message(msg)
+    blocks = build_telegram_blocks(today_str, api_note, len(upcoming), surprises)
+    send_telegram_messages(blocks)
 
 
 if __name__ == "__main__":
